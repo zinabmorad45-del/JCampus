@@ -1,0 +1,290 @@
+<mxfile host="Electron" pages="3">
+  <diagram name="DS1 - Inscription Pédagogique" id="wT_m3yzX0k_NDU8yxXAN">
+    <mxGraphModel dx="1269" dy="626" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="h_FBZszxLgY7MJIstgMT-1" parent="1" style="shape=umlLifeline;participant=umlActor;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;verticalAlign=top;spacingTop=36;outlineConnect=0;fillColor=#e0f2fe;strokeColor=#0284c7;" value="Étudiant" vertex="1">
+          <mxGeometry height="780" width="40" x="440" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="h_FBZszxLgY7MJIstgMT-2" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#f1f5f9;strokeColor=#334155;" value=":InterfaceEtudiantFX" vertex="1">
+          <mxGeometry height="780" width="150" x="590" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="h_FBZszxLgY7MJIstgMT-3" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#dcfce7;strokeColor=#16a34a;" value=":InscriptionService" vertex="1">
+          <mxGeometry height="780" width="150" x="830" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="h_FBZszxLgY7MJIstgMT-4" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#fef3c7;strokeColor=#d97706;" value=":ModuleDAO" vertex="1">
+          <mxGeometry height="780" width="140" x="1080" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="h_FBZszxLgY7MJIstgMT-5" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#fef3c7;strokeColor=#d97706;" value=":InscriptionDAO" vertex="1">
+          <mxGeometry height="780" width="150" x="1310" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="h_FBZszxLgY7MJIstgMT-6" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;" value="1: selectionnerModules(listeModules)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="460" y="410" as="sourcePoint" />
+            <mxPoint x="665" y="410" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="h_FBZszxLgY7MJIstgMT-7" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;" value="2: soumettreInscription(idEtud, listeModules)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="665" y="450" as="sourcePoint" />
+            <mxPoint x="905" y="450" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="h_FBZszxLgY7MJIstgMT-8" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;" value="3: getModulesValides(idEtud)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="905" y="490" as="sourcePoint" />
+            <mxPoint x="1385" y="490" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="h_FBZszxLgY7MJIstgMT-9" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;rounded=0;" value="4: listeModulesValides">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1385" y="525" as="sourcePoint" />
+            <mxPoint x="905" y="525" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="h_FBZszxLgY7MJIstgMT-10" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;" value="5: verifierPlacesEtPrerequis(module) [Stream API]">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="905" y="565" as="sourcePoint" />
+            <mxPoint x="1150" y="565" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="h_FBZszxLgY7MJIstgMT-11" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;rounded=0;" value="6: infosCapaciteEtPrerequis">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1150" y="600" as="sourcePoint" />
+            <mxPoint x="905" y="600" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="h_FBZszxLgY7MJIstgMT-12" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;width=410;height=25;fillColor=none;strokeColor=#334155;fontStyle=1;" value="alt [Conditions respectées : places OK &amp;&amp; prérequis OK &amp;&amp; filière OK]" vertex="1">
+          <mxGeometry height="390" width="1080" x="410" y="640" as="geometry" />
+        </mxCell>
+        <mxCell id="h_FBZszxLgY7MJIstgMT-13" parent="h_FBZszxLgY7MJIstgMT-12" style="line;strokeWidth=1;dashed=1;labelPosition=center;verticalLabelPosition=bottom;align=left;verticalAlign=top;spacingLeft=10;html=1;strokeColor=#334155;fontStyle=2;" value="[sinon : règle pédagogique violée]" vertex="1">
+          <mxGeometry height="10" width="1080" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="h_FBZszxLgY7MJIstgMT-14" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;" value="7: saveAll(inscriptionsPedagogiques)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="905" y="705" as="sourcePoint" />
+            <mxPoint x="1385" y="705" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="h_FBZszxLgY7MJIstgMT-15" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;rounded=0;" value="8: confirmationEnregistrement">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1385" y="745" as="sourcePoint" />
+            <mxPoint x="905" y="745" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="h_FBZszxLgY7MJIstgMT-16" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;rounded=0;" value="9: confirmationInscription()">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="905" y="785" as="sourcePoint" />
+            <mxPoint x="665" y="785" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="h_FBZszxLgY7MJIstgMT-17" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;rounded=0;" value="10: afficherRecapitulatif()">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="665" y="820" as="sourcePoint" />
+            <mxPoint x="460" y="820" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="h_FBZszxLgY7MJIstgMT-18" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;rounded=0;strokeColor=#dc2626;" value="11: throw PrerequisNonValideException / PlacesEpuiseesException">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="905" y="915" as="sourcePoint" />
+            <mxPoint x="665" y="915" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="h_FBZszxLgY7MJIstgMT-19" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;rounded=0;strokeColor=#dc2626;" value="12: afficherAlerteErreur(message)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="665" y="970" as="sourcePoint" />
+            <mxPoint x="460" y="970" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="f3agIT3rvnuShduFTsQV" name="DS 2 : Planification / Modification d&#39;Emploi du Temps &amp; Notification Réactive (§5 &amp; §6)">
+    <mxGraphModel dx="1269" dy="626" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="pWXPi8q5VCdAJmUTc0QG-1" parent="1" style="shape=umlLifeline;participant=umlActor;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;verticalAlign=top;spacingTop=36;outlineConnect=0;fillColor=#fef3c7;strokeColor=#d97706;" value="Responsable" vertex="1">
+          <mxGeometry height="800" width="40" x="70" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="pWXPi8q5VCdAJmUTc0QG-2" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#f1f5f9;strokeColor=#334155;" value=":InterfaceResponsableFX" vertex="1">
+          <mxGeometry height="800" width="160" x="210" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="pWXPi8q5VCdAJmUTc0QG-3" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#dcfce7;strokeColor=#16a34a;" value=":PlanningService" vertex="1">
+          <mxGeometry height="800" width="150" x="450" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="pWXPi8q5VCdAJmUTc0QG-4" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#fef3c7;strokeColor=#d97706;" value=":SeanceDAO" vertex="1">
+          <mxGeometry height="800" width="140" x="690" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="pWXPi8q5VCdAJmUTc0QG-5" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#f3e8ff;strokeColor=#7e22ce;" value=":AcademiqueEventBus&#xa;(Flow.Publisher)" vertex="1">
+          <mxGeometry height="800" width="160" x="910" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="pWXPi8q5VCdAJmUTc0QG-6" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#e0f2fe;strokeColor=#0284c7;" value=":AbonnesUI&#xa;(Étudiants/Profs)" vertex="1">
+          <mxGeometry height="800" width="140" x="1130" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="pWXPi8q5VCdAJmUTc0QG-7" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;" value="1: planifierOuModifierSeance(seance)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="90" y="140" as="sourcePoint" />
+            <mxPoint x="290" y="140" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pWXPi8q5VCdAJmUTc0QG-8" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;" value="2: enregistrerSeance(seance)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="290" y="180" as="sourcePoint" />
+            <mxPoint x="525" y="180" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pWXPi8q5VCdAJmUTc0QG-9" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;" value="3: verifierDisponibilites(salle, prof, groupe, creneau)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="525" y="225" as="sourcePoint" />
+            <mxPoint x="760" y="225" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pWXPi8q5VCdAJmUTc0QG-10" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;rounded=0;" value="4: resultatConflits (aucun chevauchement)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="760" y="265" as="sourcePoint" />
+            <mxPoint x="525" y="265" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pWXPi8q5VCdAJmUTc0QG-11" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;width=220;height=25;fillColor=none;strokeColor=#334155;fontStyle=1;" value="alt [Aucun conflit détecté]" vertex="1">
+          <mxGeometry height="480" width="1240" x="40" y="305" as="geometry" />
+        </mxCell>
+        <mxCell id="pWXPi8q5VCdAJmUTc0QG-12" parent="pWXPi8q5VCdAJmUTc0QG-11" style="line;strokeWidth=1;dashed=1;labelPosition=center;verticalLabelPosition=bottom;align=left;verticalAlign=top;spacingLeft=10;html=1;strokeColor=#334155;fontStyle=2;" value="[sinon : salle, enseignant ou groupe déjà occupé]" vertex="1">
+          <mxGeometry height="10" width="1240" y="310" as="geometry" />
+        </mxCell>
+        <mxCell id="pWXPi8q5VCdAJmUTc0QG-13" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;" value="5: saveOrUpdate(seance)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="525" y="365" as="sourcePoint" />
+            <mxPoint x="760" y="365" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pWXPi8q5VCdAJmUTc0QG-14" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;rounded=0;" value="6: seanceEnregistree">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="760" y="400" as="sourcePoint" />
+            <mxPoint x="525" y="400" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pWXPi8q5VCdAJmUTc0QG-15" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;strokeColor=#7e22ce;" value="7: submit(new EvenementEDT(seance))">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="525" y="445" as="sourcePoint" />
+            <mxPoint x="990" y="445" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pWXPi8q5VCdAJmUTc0QG-16" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;rounded=0;strokeColor=#7e22ce;" value="8: onNext(evenement) [Asynchrone]">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="990" y="485" as="sourcePoint" />
+            <mxPoint x="1200" y="485" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pWXPi8q5VCdAJmUTc0QG-17" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;rounded=0;" value="9: planningMisAJour()">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="525" y="540" as="sourcePoint" />
+            <mxPoint x="290" y="540" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pWXPi8q5VCdAJmUTc0QG-18" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;rounded=0;" value="10: afficherConfirmation()">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="290" y="575" as="sourcePoint" />
+            <mxPoint x="90" y="575" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pWXPi8q5VCdAJmUTc0QG-19" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;rounded=0;strokeColor=#dc2626;" value="11: throw ConflitHoraireException(detailsConflit)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="525" y="675" as="sourcePoint" />
+            <mxPoint x="290" y="675" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pWXPi8q5VCdAJmUTc0QG-20" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;rounded=0;strokeColor=#dc2626;" value="12: afficherAlerteChevauchement()">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="290" y="730" as="sourcePoint" />
+            <mxPoint x="90" y="730" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="70SLNMz9N0AlYx-Jb1Fh" name="DS 3 : Traitement d&#39;une Réclamation &amp; Modification d&#39;une Note Validée avec Audit (§9)">
+    <mxGraphModel dx="1336" dy="659" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="BXGYmf_AENGbzP1NK4ZS-1" parent="1" style="shape=umlLifeline;participant=umlActor;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;verticalAlign=top;spacingTop=36;outlineConnect=0;fillColor=#fef3c7;strokeColor=#d97706;" value="Responsable" vertex="1">
+          <mxGeometry height="760" width="40" x="300" y="550" as="geometry" />
+        </mxCell>
+        <mxCell id="BXGYmf_AENGbzP1NK4ZS-2" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#dcfce7;strokeColor=#16a34a;" value=":EvaluationService" vertex="1">
+          <mxGeometry height="760" width="160" x="470" y="550" as="geometry" />
+        </mxCell>
+        <mxCell id="BXGYmf_AENGbzP1NK4ZS-3" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#ffe4e6;strokeColor=#e11d48;" value=":AuditInterceptor&#xa;(@Auditable / Reflection)" vertex="1">
+          <mxGeometry height="760" width="180" x="710" y="550" as="geometry" />
+        </mxCell>
+        <mxCell id="BXGYmf_AENGbzP1NK4ZS-4" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#fef3c7;strokeColor=#d97706;" value=":NoteDAO" vertex="1">
+          <mxGeometry height="760" width="140" x="970" y="550" as="geometry" />
+        </mxCell>
+        <mxCell id="BXGYmf_AENGbzP1NK4ZS-5" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#fef9c3;strokeColor=#ca8a04;" value=":CalculMoyenneStrategy" vertex="1">
+          <mxGeometry height="760" width="170" x="1200" y="550" as="geometry" />
+        </mxCell>
+        <mxCell id="BXGYmf_AENGbzP1NK4ZS-6" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;" value="1: traiterReclamation(idReclam, ACCEPTEE, nouvNote, motif)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="320" y="645" as="sourcePoint" />
+            <mxPoint x="550" y="645" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="BXGYmf_AENGbzP1NK4ZS-7" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;" value="2: findById(idNote)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="550" y="695" as="sourcePoint" />
+            <mxPoint x="1040" y="695" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="BXGYmf_AENGbzP1NK4ZS-8" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;rounded=0;" value="3: noteActuelle (valeurInitiale)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1040" y="735" as="sourcePoint" />
+            <mxPoint x="550" y="735" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="BXGYmf_AENGbzP1NK4ZS-9" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;strokeColor=#e11d48;" value="4: intercepterModification(note, nouvNote, auteur, motif)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="550" y="790" as="sourcePoint" />
+            <mxPoint x="800" y="790" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="BXGYmf_AENGbzP1NK4ZS-10" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;strokeColor=#e11d48;" value="5: insererHistoriqueNote(ancienne, nouvelle, date, auteur, motif)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="800" y="840" as="sourcePoint" />
+            <mxPoint x="1040" y="840" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="BXGYmf_AENGbzP1NK4ZS-11" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;rounded=0;" value="6: traceAuditEnregistree">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1040" y="880" as="sourcePoint" />
+            <mxPoint x="550" y="880" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="BXGYmf_AENGbzP1NK4ZS-12" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;" value="7: updateNoteEtStatutReclamation(note, reclam)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="550" y="935" as="sourcePoint" />
+            <mxPoint x="1040" y="935" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="BXGYmf_AENGbzP1NK4ZS-13" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;strokeColor=#ca8a04;" value="8: recalculerMoyennesEtCredits(idEtudiant, idSemestre)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="550" y="1000" as="sourcePoint" />
+            <mxPoint x="1285" y="1000" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="BXGYmf_AENGbzP1NK4ZS-14" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;rounded=0;strokeColor=#ca8a04;" value="9: bilanAcademiqueActualise">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1285" y="1050" as="sourcePoint" />
+            <mxPoint x="550" y="1050" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="BXGYmf_AENGbzP1NK4ZS-15" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;rounded=0;" value="10: decisionEnregistreeEtMoyennesMisesAJour()">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="550" y="1120" as="sourcePoint" />
+            <mxPoint x="320" y="1120" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
