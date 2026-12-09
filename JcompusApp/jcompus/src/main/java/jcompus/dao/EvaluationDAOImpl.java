@@ -8,6 +8,8 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
 
 public class EvaluationDAOImpl extends AbstractJdbcDAO<Evaluation, Long> implements EvaluationDAO {
 
@@ -71,5 +73,25 @@ public class EvaluationDAOImpl extends AbstractJdbcDAO<Evaluation, Long> impleme
     @Override
     public void verrouiller(Long evaluationId, boolean verrouillee) throws SQLException {
         executeUpdate("UPDATE evaluation SET verrouillee = ? WHERE id = ?", verrouillee, evaluationId);
+    }
+
+    @Override
+    public Optional<LocalDate> findDateLimiteDepotNotes(Long evaluationId) throws SQLException {
+        String sql = "SELECT c.date_limite_depot_notes "
+                + "FROM evaluation e "
+                + "JOIN module m ON m.id = e.module_id "
+                + "JOIN unite_enseignement ue ON ue.id = m.ue_id "
+                + "JOIN semestre s ON s.id = ue.semestre_id "
+                + "JOIN calendrier_universitaire c ON c.annee_universitaire = s.annee_universitaire "
+                + "WHERE e.id = ?";
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, evaluationId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next()
+                        ? Optional.ofNullable(rs.getObject(1, LocalDate.class))
+                        : Optional.empty();
+            }
+        }
     }
 }

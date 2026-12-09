@@ -14,14 +14,23 @@ public interface EvaluationService {
     void verrouillerEvaluation(Long evaluationId) throws JcompusException;
 
     // Notes
-    Note saisirOuModifierNote(Long evaluationId, Long etudiantId, double valeur, String appreciation) throws JcompusException;
+
+    /**
+     * Saisit une note, ou modifie une note existante.
+     * motifModification et auteurId sont obligatoires lorsque la note existante
+     * est déjà validée : la modification est alors tracée dans historique_note.
+     */
+    Note saisirOuModifierNote(Long evaluationId, Long etudiantId, double valeur, String appreciation,
+                              String motifModification, Long auteurId) throws JcompusException;
+
     void validerNotesEvaluation(Long evaluationId) throws JcompusException;
     List<Note> getNotesEtudiant(Long etudiantId) throws JcompusException;
     List<Note> getNotesEvaluation(Long evaluationId) throws JcompusException;
 
-    // Réclamations & Audit des modifications
+    // Réclamations & audit des modifications
     ReclamationNote deposerReclamation(Long noteId, Long etudiantId, String motif) throws JcompusException;
-    void traiterReclamation(Long reclamationId, StatutDemande decision, Double nouvelleNote, String motifDecision, Long responsableId) throws JcompusException;
+    void traiterReclamation(Long reclamationId, StatutDemande decision, Double nouvelleNote,
+                            String motifDecision, Long responsableId) throws JcompusException;
     List<ReclamationNote> getReclamationsEnAttente() throws JcompusException;
     List<HistoriqueNote> getHistoriqueModificationsNote(Long noteId) throws JcompusException;
 }
