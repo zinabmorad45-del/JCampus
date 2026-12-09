@@ -6,6 +6,10 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
+import jcompus.model.HistoriqueNote;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.time.LocalDateTime;
 
 public class NoteDAOImpl extends AbstractJdbcDAO<Note, Long> implements NoteDAO {
 
@@ -82,5 +86,40 @@ public class NoteDAOImpl extends AbstractJdbcDAO<Note, Long> implements NoteDAO 
     @Override
     public void validerNotesEvaluation(Long evaluationId) throws SQLException {
         executeUpdate("UPDATE note SET validee = TRUE WHERE evaluation_id = ?", evaluationId);
+    }
+    @Override
+    public void modifierNoteAvecHistorique(Note note, HistoriqueNote historique) throws SQLException {
+        try (Connection conn = getConnection()) {
+            conn.setAutoCommit(false);
+            try {
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "UPDATE note SET valeur = ?, appreciation = ? WHERE id = ?")) {
+                    ps.setDouble(1, note.getValeur());
+                    ps.setString(2, note.getAppreciation());
+                    ps.setLong(3, note.getId());
+                    if (ps.executeUpdate() == 0) {
+                        throw new SQLException("Note introuvable (id=" + note.getId() + ")");
+                    }
+                }
+                LocalDateTime date = (historique.getDateModification() != null)
+                        ? historique.getDateModification() : LocalDateTime.now();
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "INSERT INTO historique_note (note_id, ancienne_valeur, nouvelle_valeur, "
+                                + "date_modification, motif_justification, auteur_id) "
+                                + "VALUES (?, ?, ?, ?, ?, ?)")) {
+                    ps.setLong(1, historique.getNoteId());
+                    ps.setDouble(2, historique.getAncienneValeur());
+                    ps.setDouble(3, historique.getNouvelleValeur());
+                    ps.setObject(4, date);
+                    ps.setString(5, historique.getMotifJustification());
+                    ps.setLong(6, historique.getAuteurId());
+                    ps.executeUpdate();
+                }
+                conn.commit();
+            } catch (SQLException | RuntimeException e) {
+                conn.rollback();
+                throw e;
+            }
+        }
     }
 }
