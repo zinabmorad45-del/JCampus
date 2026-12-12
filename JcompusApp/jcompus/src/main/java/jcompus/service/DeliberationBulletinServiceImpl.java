@@ -41,6 +41,10 @@ import java.util.DoubleSummaryStatistics;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Set;
+import jcompus.model.Etudiant;
+import jcompus.model.Utilisateur;
+import jcompus.pattern.factory.DocumentExportFactory;
+import jcompus.pattern.factory.DonneesBulletin;
 
 public class DeliberationBulletinServiceImpl implements DeliberationBulletinService {
 
@@ -488,7 +492,64 @@ public class DeliberationBulletinServiceImpl implements DeliberationBulletinServ
 
     @Override
     public File exporterBulletinPDF(Long bulletinId, String cheminDestination) throws JcompusException {
-        throw new UnsupportedOperationException("À implémenter (étape 15)");
+        exiger(bulletinId, "Le bulletin");
+        if (cheminDestination == null || cheminDestination.isBlank()) {
+            throw new JcompusException("Le chemin de destination est obligatoire.");
+        }
+        try {
+            Bulletin b = bulletinDAO.findById(bulletinId)
+                    .orElseThrow(() -> new JcompusException("Bulletin introuvable (id=" + bulletinId + ")."));
+            Semestre semestre = semestreDAO.findById(b.getSemestreId())
+                    .orElseThrow(() -> new JcompusException("Semestre introuvable."));
+            Utilisateur utilisateur = utilisateurDAO.findById(b.getEtudiantId())
+                    .orElseThrow(() -> new JcompusException("Étudiant introuvable."));
+            String numero = (utilisateur instanceof Etudiant etud) ? etud.getNumeroEtudiant() : "";
+
+            // Résultats déjà calculés : un par UE, et le meilleur par module
+            Map<Long, ResultatUE> resultatsUE = new HashMap<>();
+            for (ResultatUE ru : resultatDAO.findResultatsUEByEtudiant(b.getEtudiantId())) {
+                resultatsUE.put(ru.getUeId(), ru);
+            }
+            Map<Long, ResultatModule> resultatsModules = new HashMap<>();
+            for (ResultatModule rm : resultatDAO.findResultatsModulesByEtudiant(b.getEtudiantId())) {
+                resultatsModules.merge(rm.getModuleId(), rm,
+                        (a, c) -> a.getMoyenne() >= c.getMoyenne() ? a : c);
+            }
+
+            List<DonneesBulletin.LigneUE> lignes = new ArrayList<>();
+            for (UniteEnseignement ue : uniteEnseignementDAO.findBySemestreId(semestre.getId())) {
+                ResultatUE ru = resultatsUE.get(ue.getId());
+                List<DonneesBulletin.LigneModule> modules = new ArrayList<>();
+                for (Module m : moduleDAO.findByUEId(ue.getId())) {
+                    ResultatModule rm = resultatsModules.get(m.getId());
+                    modules.add(new DonneesBulletin.LigneModule(m.getCode(), m.getIntitule(),
+                            rm == null ? 0.0 : rm.getMoyenne(),
+                            rm != null && rm.isValide(),
+                            rm == null ? 0 : rm.getCreditsAcquis()));
+                }
+                lignes.add(new DonneesBulletin.LigneUE(ue.getCode(), ue.getIntitule(),
+                        ru == null ? 0.0 : ru.getMoyenne(),
+                        ru != null && ru.isValide(),
+                        ru != null && ru.isCompense(),
+                        ru == null ? 0 : ru.getCreditsAcquis(),
+                        modules));
+            }
+            int credits = lignes.stream().mapToInt(DonneesBulletin.LigneUE::credits).sum();
+
+            DonneesBulletin donnees = new DonneesBulletin(utilisateur.getNomComplet(), numero,
+                    "Semestre " + semestre.getNumero(), semestre.getAnneeUniversitaire(),
+                    b.getDateGeneration(), b.getMoyenneGenerale(), b.getDecision(), credits, lignes);
+
+            File destination = new File(cheminDestination);
+            if (destination.isDirectory()) {
+                destination = new File(destination, "bulletin_" + bulletinId + ".pdf");
+            }
+            // Factory : le service ignore comment le PDF est fabriqué
+            return DocumentExportFactory.getExporter(DocumentExportFactory.TypeDocument.BULLETIN_PDF)
+                    .exporter(donnees, destination.getPath());
+        } catch (SQLException e) {
+            throw erreurBD("l'export du bulletin", e);
+        }
     }
     // ================= Outils internes =================
 
