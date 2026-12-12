@@ -16,4 +16,6 @@ public interface SeanceDAO extends GenericDAO<Seance, Long> {
     boolean existeConflitHoraire(Long salleId, Long enseignantId, Long groupeId,
                                  LocalDate date, LocalTime heureDebut, LocalTime heureFin,
                                  Long excludeSeanceId) throws SQLException;
+
+    List<Seance> findBySalleId(Long salleId) throws SQLException;
 }
