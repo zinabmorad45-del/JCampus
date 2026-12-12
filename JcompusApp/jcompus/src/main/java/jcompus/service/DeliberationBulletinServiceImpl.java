@@ -30,6 +30,17 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import jcompus.annotation.Auditable;
+import jcompus.model.Semestre;
+import jcompus.model.enums.DecisionAcademique;
+import jcompus.model.enums.DecisionJury;
+import jcompus.reactive.JcompusEvent;
+import jcompus.reactive.JcompusEventBus;
+import java.time.LocalDate;
+import java.util.DoubleSummaryStatistics;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.Set;
 
 public class DeliberationBulletinServiceImpl implements DeliberationBulletinService {
 
@@ -217,32 +228,268 @@ public class DeliberationBulletinServiceImpl implements DeliberationBulletinServ
 
     // ================= À implémenter dans les étapes suivantes =================
 
-    @Override
-    public ResultatSemestre calculerResultatSemestre(Long etudiantId, Long semestreId) throws JcompusException {
-        throw new UnsupportedOperationException("À implémenter (étape 12)");
-    }
+    // ================= Résultat d'un semestre (avec compensation) =================
 
     @Override
+    public ResultatSemestre calculerResultatSemestre(Long etudiantId, Long semestreId) throws JcompusException {
+        exiger(etudiantId, "L'étudiant");
+        exiger(semestreId, "Le semestre");
+        try {
+            semestreDAO.findById(semestreId)
+                    .orElseThrow(() -> new JcompusException("Semestre introuvable (id=" + semestreId + ")."));
+            List<UniteEnseignement> ues = uniteEnseignementDAO.findBySemestreId(semestreId);
+            if (ues.isEmpty()) {
+                throw new JcompusException("Le semestre ne contient aucune UE.");
+            }
+
+            // 1. Résultat de chaque UE et moyenne du semestre pondérée par le coefficient d'UE
+            List<ResultatUE> resultatsUE = new ArrayList<>();
+            double somme = 0.0;
+            double sommeCoefficients = 0.0;
+            for (UniteEnseignement ue : ues) {
+                ResultatUE ru = calculerResultatUE(etudiantId, ue.getId());
+                resultatsUE.add(ru);
+                somme += ru.getMoyenne() * ue.getCoefficient();
+                sommeCoefficients += ue.getCoefficient();
+            }
+            double moyenne = (sommeCoefficients > 0) ? arrondir(somme / sommeCoefficients) : 0.0;
+
+            // 2. Compensation entre UE (règle de la Strategy : moyenne >= 10 et aucune UE < 7)
+            List<Double> moyennesUE = resultatsUE.stream().map(ResultatUE::getMoyenne).toList();
+            boolean compensationPossible = strategie.verifierCompensation(moyenne, moyennesUE);
+
+            boolean aucuneUEManquante = true;
+            boolean auMoinsUneCompensation = false;
+            int credits = 0;
+            for (int i = 0; i < ues.size(); i++) {
+                ResultatUE ru = resultatsUE.get(i);
+                if (!ru.isValide() && compensationPossible) {
+                    ru.setCompense(true);
+                    ru.calculer();                                   // valide = compense || moyenne >= 10
+                    ru.setCreditsAcquis(ues.get(i).getCreditsECTS());
+                    resultatDAO.update(ru);
+                    auMoinsUneCompensation = true;
+                }
+                aucuneUEManquante &= ru.isValide();
+                credits += ru.getCreditsAcquis();
+            }
+
+            // 3. Décision : elle dépend de la validité des UE (note éliminatoire), pas de la seule moyenne
+            DecisionAcademique decision;
+            if (!aucuneUEManquante) {
+                decision = DecisionAcademique.NON_VALIDE;
+            } else if (auMoinsUneCompensation) {
+                decision = DecisionAcademique.VALIDE_PAR_COMPENSATION;
+            } else {
+                decision = DecisionAcademique.VALIDE;
+            }
+
+            ResultatSemestre resultat = new ResultatSemestre(null, etudiantId, moyenne,
+                    aucuneUEManquante, credits, semestreId, decision);
+            Optional<ResultatSemestre> existant = resultatDAO.findResultatSemestre(etudiantId, semestreId);
+            if (existant.isPresent()) {
+                resultat.setId(existant.get().getId());
+                resultatDAO.update(resultat);
+            } else {
+                resultatDAO.save(resultat);
+            }
+            return resultat;
+        } catch (SQLException e) {
+            throw erreurBD("le calcul du résultat du semestre", e);
+        }
+    }
+
+    // ================= Délibération annuelle =================
+
+    @Override
+    @Auditable(action = "VALIDATION_DELIBERATION_ANNUELLE")
     public Deliberation validerDeliberationAnnuelle(Long etudiantId, String anneeUniversitaire)
             throws JcompusException {
-        throw new UnsupportedOperationException("À implémenter (étape 13)");
+        exiger(etudiantId, "L'étudiant");
+        if (anneeUniversitaire == null || anneeUniversitaire.isBlank()) {
+            throw new JcompusException("L'année universitaire est obligatoire.");
+        }
+        try {
+            List<Semestre> semestres = semestreDAO.findAll().stream()
+                    .filter(s -> anneeUniversitaire.equals(s.getAnneeUniversitaire()))
+                    .toList();
+            if (semestres.isEmpty()) {
+                throw new JcompusException("Aucun semestre pour l'année " + anneeUniversitaire + ".");
+            }
+
+            double sommeMoyennes = 0.0;
+            int credits = 0;
+            boolean toutesValides = true;
+            boolean compensation = false;
+            List<UniteEnseignement> toutesUE = new ArrayList<>();
+            for (Semestre s : semestres) {
+                ResultatSemestre rs = calculerResultatSemestre(etudiantId, s.getId());
+                sommeMoyennes += rs.getMoyenne();
+                credits += rs.getCreditsAcquis();
+                toutesValides &= rs.isValide();
+                compensation |= (rs.getDecision() == DecisionAcademique.VALIDE_PAR_COMPENSATION);
+                toutesUE.addAll(uniteEnseignementDAO.findBySemestreId(s.getId()));
+            }
+            double moyenneGenerale = arrondir(sommeMoyennes / semestres.size());
+            List<Module> dettes = determinerDettes(etudiantId, toutesUE);
+            DecisionJury decision = proposerDecision(etudiantId, toutesValides, compensation, dettes);
+
+            Optional<Deliberation> existante = deliberationDAO.findByEtudiantAndAnnee(etudiantId, anneeUniversitaire);
+            Deliberation d = existante.orElseGet(Deliberation::new);
+            d.setEtudiantId(etudiantId);
+            d.setAnneeUniversitaire(anneeUniversitaire);
+            d.setMoyenneGenerale(moyenneGenerale);
+            d.setTotalCreditsAcquis(credits);
+            d.setDettesPedagogiques(dettes);
+            d.setDecisionJury(decision);
+            if (existante.isPresent()) {
+                deliberationDAO.update(d);   // transaction deliberation + deliberation_dette
+            } else {
+                deliberationDAO.save(d);
+            }
+            publier("DELIBERATION_VALIDEE", "Délibération " + anneeUniversitaire + " : " + decision, d.getId());
+            return d;
+        } catch (SQLException e) {
+            throw erreurBD("la validation de la délibération", e);
+        }
     }
+
+    /** Modules sans résultat validé, dans les UE qui ne sont pas validées. */
+    private List<Module> determinerDettes(Long etudiantId, List<UniteEnseignement> ues) throws SQLException {
+        Set<Long> uesValidees = new HashSet<>();
+        for (ResultatUE ru : resultatDAO.findResultatsUEByEtudiant(etudiantId)) {
+            if (ru.isValide()) {
+                uesValidees.add(ru.getUeId());
+            }
+        }
+        Set<Long> modulesValides = new HashSet<>();
+        for (ResultatModule rm : resultatDAO.findResultatsModulesByEtudiant(etudiantId)) {
+            if (rm.isValide()) {
+                modulesValides.add(rm.getModuleId());
+            }
+        }
+        List<Module> dettes = new ArrayList<>();
+        for (UniteEnseignement ue : ues) {
+            if (uesValidees.contains(ue.getId())) {
+                continue; // UE validée : ses modules sont capitalisés
+            }
+            for (Module m : moduleDAO.findByUEId(ue.getId())) {
+                if (!modulesValides.contains(m.getId())) {
+                    dettes.add(m);
+                }
+            }
+        }
+        return dettes;
+    }
+
+    private DecisionJury proposerDecision(Long etudiantId, boolean toutesValides, boolean compensation,
+                                          List<Module> dettes) throws SQLException {
+        if (toutesValides) {
+            return compensation ? DecisionJury.ADMIS_COMPENSATION : DecisionJury.ADMIS;
+        }
+        for (Module m : dettes) {
+            if (!rattrapageDejaPasse(etudiantId, m.getId())) {
+                return DecisionJury.RATTRAPAGE;
+            }
+        }
+        return DecisionJury.REDOUBLEMENT;
+    }
+
+    /** Vrai si l'étudiant a déjà une note validée dans une évaluation de rattrapage de ce module. */
+    private boolean rattrapageDejaPasse(Long etudiantId, Long moduleId) throws SQLException {
+        Set<Long> evaluationsRattrapage = new HashSet<>();
+        for (Evaluation ev : evaluationDAO.findByModuleId(moduleId)) {
+            if (ev.getTypeModalite() == TypeModalite.RATTRAPAGE) {
+                evaluationsRattrapage.add(ev.getId());
+            }
+        }
+        if (evaluationsRattrapage.isEmpty()) {
+            return false;
+        }
+        return noteDAO.findByEtudiantId(etudiantId).stream()
+                .anyMatch(n -> n.isValidee() && evaluationsRattrapage.contains(n.getEvaluationId()));
+    }
+
+    // ================= Bulletin de semestre =================
 
     @Override
     public Bulletin genererBulletinSemestre(Long etudiantId, Long semestreId) throws JcompusException {
-        throw new UnsupportedOperationException("À implémenter (étape 14)");
+        exiger(etudiantId, "L'étudiant");
+        exiger(semestreId, "Le semestre");
+        ResultatSemestre rs = calculerResultatSemestre(etudiantId, semestreId);
+        try {
+            Optional<Bulletin> existant = bulletinDAO.findByEtudiantAndSemestre(etudiantId, semestreId);
+            Bulletin b = existant.orElseGet(Bulletin::new);
+            b.setEtudiantId(etudiantId);
+            b.setSemestreId(semestreId);
+            b.setDateGeneration(LocalDate.now());
+            b.setMoyenneGenerale(rs.getMoyenne());
+            b.setDecision(rs.getDecision().name());
+            if (existant.isPresent()) {
+                bulletinDAO.update(b);     // un seul bulletin par (étudiant, semestre) : UNIQUE en base
+            } else {
+                bulletinDAO.save(b);
+            }
+            publier("BULLETIN_GENERE", "Bulletin généré (semestre " + semestreId + ")", b.getIdBulletin());
+            return b;
+        } catch (SQLException e) {
+            throw erreurBD("la génération du bulletin", e);
+        }
+    }
+
+    // ================= Statistiques du département =================
+
+    @Override
+    public Map<String, Object> genererStatistiquesDepartement(String anneeUniversitaire) throws JcompusException {
+        if (anneeUniversitaire == null || anneeUniversitaire.isBlank()) {
+            throw new JcompusException("L'année universitaire est obligatoire.");
+        }
+        try {
+            List<Deliberation> delibs = deliberationDAO.findAll().stream()
+                    .filter(d -> anneeUniversitaire.equals(d.getAnneeUniversitaire()))
+                    .toList();
+
+            Map<String, Long> repartition = new LinkedHashMap<>();
+            for (DecisionJury dj : DecisionJury.values()) {
+                repartition.put(dj.name(), delibs.stream().filter(d -> d.getDecisionJury() == dj).count());
+            }
+
+            Map<String, Object> stats = new LinkedHashMap<>();
+            stats.put("anneeUniversitaire", anneeUniversitaire);
+            stats.put("nombreEtudiants", delibs.size());
+            if (delibs.isEmpty()) {
+                stats.put("moyenneGenerale", 0.0);
+                stats.put("meilleureMoyenne", 0.0);
+                stats.put("moyenneMinimale", 0.0);
+                stats.put("creditsMoyens", 0.0);
+                stats.put("tauxReussite", 0.0);
+            } else {
+                DoubleSummaryStatistics moyennes = delibs.stream()
+                        .mapToDouble(Deliberation::getMoyenneGenerale).summaryStatistics();
+                double creditsMoyens = delibs.stream()
+                        .mapToInt(Deliberation::getTotalCreditsAcquis).average().orElse(0.0);
+                long reussis = delibs.stream()
+                        .filter(d -> d.getDecisionJury() == DecisionJury.ADMIS
+                                || d.getDecisionJury() == DecisionJury.ADMIS_COMPENSATION
+                                || d.getDecisionJury() == DecisionJury.DIPLOME)
+                        .count();
+                stats.put("moyenneGenerale", arrondir(moyennes.getAverage()));
+                stats.put("meilleureMoyenne", arrondir(moyennes.getMax()));
+                stats.put("moyenneMinimale", arrondir(moyennes.getMin()));
+                stats.put("creditsMoyens", arrondir(creditsMoyens));
+                stats.put("tauxReussite", arrondir(100.0 * reussis / delibs.size()));
+            }
+            stats.put("repartitionDecisions", repartition);
+            return stats;
+        } catch (SQLException e) {
+            throw erreurBD("le calcul des statistiques", e);
+        }
     }
 
     @Override
     public File exporterBulletinPDF(Long bulletinId, String cheminDestination) throws JcompusException {
         throw new UnsupportedOperationException("À implémenter (étape 15)");
     }
-
-    @Override
-    public Map<String, Object> genererStatistiquesDepartement(String anneeUniversitaire) throws JcompusException {
-        throw new UnsupportedOperationException("À implémenter (étape 16)");
-    }
-
     // ================= Outils internes =================
 
     private static void exiger(Long id, String objet) throws JcompusException {
@@ -257,5 +504,8 @@ public class DeliberationBulletinServiceImpl implements DeliberationBulletinServ
 
     private static double arrondir(double valeur) {
         return Math.round(valeur * 100.0) / 100.0;
+    }
+    private static void publier(String type, String message, Long cibleId) {
+        JcompusEventBus.getInstance().publish(new JcompusEvent(type, message, cibleId));
     }
 }
