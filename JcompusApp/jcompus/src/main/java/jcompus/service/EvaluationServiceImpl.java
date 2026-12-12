@@ -12,6 +12,13 @@ import jcompus.model.ReclamationNote;
 import jcompus.model.enums.StatutDemande;
 import jcompus.reactive.JcompusEvent;
 import jcompus.reactive.JcompusEventBus;
+import jcompus.annotation.Auditable;
+import jcompus.exception.DelaiDepotDepasseException;
+import jcompus.exception.NoteInvalideException;
+import jcompus.exception.NoteVerrouilleeException;
+import java.time.LocalDate;
+import java.util.Objects;
+import java.util.Optional;
 
 import java.sql.SQLException;
 import java.util.List;
@@ -134,27 +141,181 @@ public class EvaluationServiceImpl implements EvaluationService {
     // ---------- À implémenter dans les étapes suivantes ----------
 
     @Override
+    @Auditable(action = "SAISIE_OU_MODIFICATION_NOTE")
     public Note saisirOuModifierNote(Long evaluationId, Long etudiantId, double valeur, String appreciation,
                                      String motifModification, Long auteurId) throws JcompusException {
-        throw new UnsupportedOperationException("À implémenter (étape 7)");
+        exiger(evaluationId, "L'évaluation");
+        exiger(etudiantId, "L'étudiant");
+        try {
+            Evaluation ev = evaluationDAO.findById(evaluationId)
+                    .orElseThrow(() -> new JcompusException("Évaluation introuvable (id=" + evaluationId + ")."));
+
+            // Règle 1 : une évaluation verrouillée n'accepte plus aucune saisie
+            if (ev.isVerrouillee()) {
+                throw new NoteVerrouilleeException(
+                        "L'évaluation « " + ev.getIntitule() + " » est verrouillée : saisie impossible.");
+            }
+
+            // Règle 2 : 0 <= valeur <= note maximale
+            if (Double.isNaN(valeur) || Double.isInfinite(valeur) || valeur < 0 || valeur > ev.getNoteMaximale()) {
+                throw new NoteInvalideException(
+                        "La note doit être comprise entre 0 et " + ev.getNoteMaximale() + ".");
+            }
+
+            // Règle 3 : date limite de dépôt des notes (si le calendrier en définit une)
+            Optional<LocalDate> limite = evaluationDAO.findDateLimiteDepotNotes(evaluationId);
+            if (limite.isPresent() && LocalDate.now().isAfter(limite.get())) {
+                throw new DelaiDepotDepasseException(
+                        "La date limite de dépôt des notes (" + limite.get() + ") est dépassée.");
+            }
+
+            Optional<Note> existante = noteDAO.findByEvaluationAndEtudiant(evaluationId, etudiantId);
+
+            // Cas A : première saisie
+            if (existante.isEmpty()) {
+                Note creee = noteDAO.save(new Note(evaluationId, etudiantId, valeur, appreciation));
+                publier("NOTE_SAISIE", "Note saisie pour l'évaluation " + ev.getIntitule(), creee.getId());
+                return creee;
+            }
+
+            Note note = existante.get();
+
+            // Cas B : note encore à l'état de brouillon (non validée) : mise à jour simple
+            if (!note.isValidee()) {
+                note.setValeur(valeur);
+                note.setAppreciation(appreciation);
+                noteDAO.update(note);
+                publier("NOTE_MODIFIEE", "Note modifiée pour l'évaluation " + ev.getIntitule(), note.getId());
+                return note;
+            }
+
+            // Cas C : note déjà validée : toute modification doit être justifiée et tracée
+            boolean identique = Double.compare(note.getValeur(), valeur) == 0
+                    && Objects.equals(note.getAppreciation(), appreciation);
+            if (identique) {
+                return note; // rien à modifier, rien à tracer
+            }
+            if (motifModification == null || motifModification.isBlank()) {
+                throw new NoteInvalideException(
+                        "Un motif de justification est obligatoire pour modifier une note déjà validée.");
+            }
+            exiger(auteurId, "L'auteur de la modification");
+
+            // L'historique doit capturer l'ANCIENNE valeur : on le construit avant de modifier la note
+            HistoriqueNote historique = new HistoriqueNote(
+                    note.getId(), note.getValeur(), valeur, motifModification.trim(), auteurId);
+            note.setValeur(valeur);
+            note.setAppreciation(appreciation);
+            noteDAO.modifierNoteAvecHistorique(note, historique); // une seule transaction
+            publier("NOTE_CORRIGEE", "Note validée corrigée (évaluation " + ev.getIntitule() + ")", note.getId());
+            return note;
+        } catch (SQLException e) {
+            throw erreurBD("la saisie de la note", e);
+        }
     }
 
     @Override
+    @Auditable(action = "VALIDATION_NOTES_EVALUATION")
     public void validerNotesEvaluation(Long evaluationId) throws JcompusException {
-        throw new UnsupportedOperationException("À implémenter (étape 8)");
+        exiger(evaluationId, "L'évaluation");
+        try {
+            Evaluation ev = evaluationDAO.findById(evaluationId)
+                    .orElseThrow(() -> new JcompusException("Évaluation introuvable (id=" + evaluationId + ")."));
+            if (noteDAO.findByEvaluationId(evaluationId).isEmpty()) {
+                throw new JcompusException("Aucune note à valider pour l'évaluation « " + ev.getIntitule() + " ».");
+            }
+            noteDAO.validerNotesEvaluation(evaluationId);
+            publier("NOTES_VALIDEES", "Notes validées : " + ev.getIntitule(), evaluationId);
+        } catch (SQLException e) {
+            throw erreurBD("la validation des notes", e);
+        }
     }
 
     @Override
     public ReclamationNote deposerReclamation(Long noteId, Long etudiantId, String motif) throws JcompusException {
-        throw new UnsupportedOperationException("À implémenter (étape 9)");
+        exiger(noteId, "La note");
+        exiger(etudiantId, "L'étudiant");
+        if (motif == null || motif.isBlank()) {
+            throw new JcompusException("Le motif de la réclamation est obligatoire.");
+        }
+        try {
+            Note note = noteDAO.findById(noteId)
+                    .orElseThrow(() -> new JcompusException("Note introuvable (id=" + noteId + ")."));
+            if (!note.getEtudiantId().equals(etudiantId)) {
+                throw new JcompusException("Vous ne pouvez réclamer que sur vos propres notes.");
+            }
+            if (!note.isValidee()) {
+                throw new JcompusException("Cette note n'est pas encore publiée : réclamation impossible.");
+            }
+            boolean dejaEnAttente = reclamationNoteDAO.findByEtudiantId(etudiantId).stream()
+                    .anyMatch(r -> r.getNoteId().equals(noteId) && r.getStatut() == StatutDemande.EN_ATTENTE);
+            if (dejaEnAttente) {
+                throw new JcompusException("Une réclamation est déjà en attente pour cette note.");
+            }
+            ReclamationNote creee = reclamationNoteDAO.save(new ReclamationNote(noteId, etudiantId, motif.trim()));
+            publier("RECLAMATION_DEPOSEE", "Nouvelle réclamation sur une note", creee.getId());
+            return creee;
+        } catch (SQLException e) {
+            throw erreurBD("le dépôt de la réclamation", e);
+        }
     }
 
     @Override
+    @Auditable(action = "TRAITEMENT_RECLAMATION")
     public void traiterReclamation(Long reclamationId, StatutDemande decision, Double nouvelleNote,
                                    String motifDecision, Long responsableId) throws JcompusException {
-        throw new UnsupportedOperationException("À implémenter (étape 10)");
-    }
+        exiger(reclamationId, "La réclamation");
+        exiger(responsableId, "Le responsable");
+        if (decision != StatutDemande.ACCEPTEE && decision != StatutDemande.REFUSEE) {
+            throw new JcompusException("La décision doit être ACCEPTEE ou REFUSEE.");
+        }
+        if (motifDecision == null || motifDecision.isBlank()) {
+            throw new JcompusException("La justification de la décision est obligatoire.");
+        }
+        try {
+            ReclamationNote reclamation = reclamationNoteDAO.findById(reclamationId)
+                    .orElseThrow(() -> new JcompusException("Réclamation introuvable (id=" + reclamationId + ")."));
+            if (reclamation.getStatut() != StatutDemande.EN_ATTENTE) {
+                throw new JcompusException("Cette réclamation a déjà été traitée.");
+            }
+            Note note = noteDAO.findById(reclamation.getNoteId())
+                    .orElseThrow(() -> new JcompusException("Note introuvable (id=" + reclamation.getNoteId() + ")."));
 
+            Note noteModifiee = null;
+            HistoriqueNote historique = null;
+            if (decision == StatutDemande.ACCEPTEE) {
+                if (nouvelleNote == null) {
+                    throw new NoteInvalideException("Une nouvelle note est obligatoire pour accepter la réclamation.");
+                }
+                Evaluation ev = evaluationDAO.findById(note.getEvaluationId())
+                        .orElseThrow(() -> new JcompusException("Évaluation introuvable."));
+                if (Double.isNaN(nouvelleNote) || nouvelleNote < 0 || nouvelleNote > ev.getNoteMaximale()) {
+                    throw new NoteInvalideException(
+                            "La nouvelle note doit être comprise entre 0 et " + ev.getNoteMaximale() + ".");
+                }
+                if (Double.compare(note.getValeur(), nouvelleNote) == 0) {
+                    throw new NoteInvalideException(
+                            "La nouvelle note est identique à l'ancienne : refusez plutôt la réclamation.");
+                }
+                // L'historique capture l'ANCIENNE valeur : on le construit avant de modifier la note
+                historique = new HistoriqueNote(note.getId(), note.getValeur(), nouvelleNote,
+                        "Réclamation n°" + reclamationId + " acceptée : " + motifDecision.trim(), responsableId);
+                note.setValeur(nouvelleNote);
+                noteModifiee = note;
+            }
+
+            reclamation.setStatut(decision);
+            reclamation.setDecisionResponsable(motifDecision.trim());
+            reclamationNoteDAO.traiterReclamation(reclamation, responsableId, noteModifiee, historique);
+
+            publier("RECLAMATION_TRAITEE", "Réclamation " + decision.name().toLowerCase(), reclamationId);
+            if (noteModifiee != null) {
+                publier("NOTE_CORRIGEE", "Note corrigée suite à une réclamation", note.getId());
+            }
+        } catch (SQLException e) {
+            throw erreurBD("le traitement de la réclamation", e);
+        }
+    }
     // ---------- Outils internes ----------
 
     /** Vérifie qu'un identifiant est fourni. */
