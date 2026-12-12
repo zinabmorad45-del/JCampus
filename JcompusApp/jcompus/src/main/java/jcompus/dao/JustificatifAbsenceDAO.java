@@ -10,4 +10,5 @@ public interface JustificatifAbsenceDAO extends GenericDAO<JustificatifAbsence, 
     Optional<JustificatifAbsence> findByAbsenceId(Long absenceId) throws SQLException;
     List<JustificatifAbsence> findByStatut(StatutDemande statut) throws SQLException;
     void updateStatut(Long justificatifId, StatutDemande statut) throws SQLException;
+
 }

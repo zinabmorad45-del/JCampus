@@ -1,6 +1,7 @@
 package jcompus.annotation;
 
 import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.time.LocalDateTime;
@@ -37,7 +38,8 @@ public final class AuditProxyFactory {
                         Arrays.toString(args));
             }
 
-            return method.invoke(target, args);
+            //return method.invoke(target, args); // remplacement dun simple retour par une gestion derreurs
+            try { return method.invoke(target, args); } catch (InvocationTargetException e) { throw e.getCause(); }
         }
     }
 }

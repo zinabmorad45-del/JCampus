@@ -62,3 +62,60 @@ VALUES (4, 1, '2026-2027', 1, 'INSCRIPTION');
 
 INSERT INTO inscription_pedagogique (etudiant_id, module_id, annee_universitaire, valide)
 VALUES (4, 1, '2026-2027', TRUE), (4, 2, '2026-2027', TRUE);
+
+
+
+
+-- les donnees de test de partie de memebre 3 zineb
+-- dont forget to vider la base pour ne pas avoir des conflits
+TRUNCATE TABLE
+    bulletin,
+    deliberation_dette,
+    deliberation,
+    resultat,
+    reclamation_note,
+    historique_note,
+    note,
+    evaluation,
+    justificatif_absence,
+    absence,
+    seance,
+    salle,
+    groupe_etudiant,
+    groupe,
+    demande_modification_choix,
+    inscription_pedagogique,
+    inscription_administrative,
+    support_cours,
+    module_prerequis,
+    module,
+    unite_enseignement,
+    semestre,
+    niveau,
+    historique_programme,
+    formation,
+    calendrier_universitaire,
+    notification,
+    utilisateur,
+    role_permission,
+    role
+RESTART IDENTITY CASCADE;
+
+
+
+
+INSERT INTO role (nom) VALUES ('ENSEIGNANT'), ('ETUDIANT') ON CONFLICT DO NOTHING;
+
+INSERT INTO utilisateur (type_utilisateur, nom, prenom, email, mot_de_passe_hash, role_id)
+VALUES
+  ('ENSEIGNANT', 'Alami', 'Karim', 'k.alami@jcompus.ma', 'hash1', 1),
+  ('ETUDIANT', 'Morad', 'Zineb', 'z.morad@jcompus.ma', 'hash2', 2)
+ON CONFLICT DO NOTHING;
+
+INSERT INTO formation (code, intitule, diplome) VALUES ('ILCS', 'Ingénierie Logicielle et Cybersécurité', 'Master') ON CONFLICT DO NOTHING;
+INSERT INTO niveau (formation_id, numero, intitule) VALUES (1, 1, 'M1') ON CONFLICT DO NOTHING;
+INSERT INTO semestre (niveau_id, numero, date_debut, date_fin, annee_universitaire) VALUES (1, 1, '2026-09-15', '2027-01-31', '2026/2027') ON CONFLICT DO NOTHING;
+INSERT INTO unite_enseignement (semestre_id, code, intitule, credits_ects, coefficient) VALUES (1, 'UE1', 'Génie Logiciel', 6, 1.0) ON CONFLICT DO NOTHING;
+INSERT INTO module (ue_id, code, intitule, credits, coefficient, capacite_max) VALUES (1, 'MOD_JAVA', 'Java Avancé', 3, 1.0, 40) ON CONFLICT DO NOTHING;
+INSERT INTO groupe (module_id, enseignant_id, code_groupe, type_groupe, capacite_accueil) VALUES (1, 1, 'GRP_TP1', 'TP', 25) ON CONFLICT DO NOTHING;
+INSERT INTO groupe_etudiant (groupe_id, etudiant_id) VALUES (1, 2) ON CONFLICT DO NOTHING;

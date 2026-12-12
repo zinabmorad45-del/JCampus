@@ -8,4 +8,5 @@ public interface AbsenceDAO extends GenericDAO<Absence, Long> {
     List<Absence> findByEtudiantId(Long etudiantId) throws SQLException;
     List<Absence> findBySeanceId(Long seanceId) throws SQLException;
     void marquerJustifiee(Long absenceId, boolean justifiee) throws SQLException;
+
 }
