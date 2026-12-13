@@ -1,5 +1,6 @@
 package jcompus.service;
 
+import jcompus.annotation.Auditable;
 import jcompus.dao.BulletinDAO;
 import jcompus.dao.DeliberationDAO;
 import jcompus.dao.EvaluationDAO;
@@ -12,39 +13,38 @@ import jcompus.dao.UtilisateurDAO;
 import jcompus.exception.JcompusException;
 import jcompus.model.Bulletin;
 import jcompus.model.Deliberation;
+import jcompus.model.Etudiant;
 import jcompus.model.Evaluation;
 import jcompus.model.Module;
 import jcompus.model.Note;
 import jcompus.model.ResultatModule;
 import jcompus.model.ResultatSemestre;
 import jcompus.model.ResultatUE;
+import jcompus.model.Semestre;
 import jcompus.model.UniteEnseignement;
+import jcompus.model.Utilisateur;
+import jcompus.model.enums.DecisionAcademique;
+import jcompus.model.enums.DecisionJury;
 import jcompus.model.enums.TypeModalite;
 import jcompus.model.enums.TypeSession;
+import jcompus.pattern.factory.DocumentExportFactory;
+import jcompus.pattern.factory.DonneesBulletin;
 import jcompus.pattern.strategy.CalculMoyenneStrategy;
+import jcompus.reactive.JcompusEvent;
+import jcompus.reactive.JcompusEventBus;
 
 import java.io.File;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.DoubleSummaryStatistics;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import jcompus.annotation.Auditable;
-import jcompus.model.Semestre;
-import jcompus.model.enums.DecisionAcademique;
-import jcompus.model.enums.DecisionJury;
-import jcompus.reactive.JcompusEvent;
-import jcompus.reactive.JcompusEventBus;
-import java.time.LocalDate;
-import java.util.DoubleSummaryStatistics;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.Set;
-import jcompus.model.Etudiant;
-import jcompus.model.Utilisateur;
-import jcompus.pattern.factory.DocumentExportFactory;
-import jcompus.pattern.factory.DonneesBulletin;
 
 public class DeliberationBulletinServiceImpl implements DeliberationBulletinService {
 
@@ -169,7 +169,7 @@ public class DeliberationBulletinServiceImpl implements DeliberationBulletinServ
         try {
             UniteEnseignement ue = uniteEnseignementDAO.findById(ueId)
                     .orElseThrow(() -> new JcompusException("UE introuvable (id=" + ueId + ")."));
-            List<Module> modules = moduleDAO.findByUEId(ueId);
+            List<Module> modules = moduleDAO.findByUniteEnseignement(ueId);
             if (modules.isEmpty()) {
                 throw new JcompusException("L'UE " + ue.getCode() + " ne contient aucun module.");
             }
@@ -218,20 +218,6 @@ public class DeliberationBulletinServiceImpl implements DeliberationBulletinServ
         return r;
     }
 
-    // ================= Lecture simple =================
-
-    @Override
-    public List<Bulletin> getBulletinsEtudiant(Long etudiantId) throws JcompusException {
-        exiger(etudiantId, "L'étudiant");
-        try {
-            return bulletinDAO.findByEtudiantId(etudiantId);
-        } catch (SQLException e) {
-            throw erreurBD("la lecture des bulletins de l'étudiant", e);
-        }
-    }
-
-    // ================= À implémenter dans les étapes suivantes =================
-
     // ================= Résultat d'un semestre (avec compensation) =================
 
     @Override
@@ -241,7 +227,7 @@ public class DeliberationBulletinServiceImpl implements DeliberationBulletinServ
         try {
             semestreDAO.findById(semestreId)
                     .orElseThrow(() -> new JcompusException("Semestre introuvable (id=" + semestreId + ")."));
-            List<UniteEnseignement> ues = uniteEnseignementDAO.findBySemestreId(semestreId);
+            List<UniteEnseignement> ues = uniteEnseignementDAO.findBySemestre(semestreId);
             if (ues.isEmpty()) {
                 throw new JcompusException("Le semestre ne contient aucune UE.");
             }
@@ -314,9 +300,7 @@ public class DeliberationBulletinServiceImpl implements DeliberationBulletinServ
             throw new JcompusException("L'année universitaire est obligatoire.");
         }
         try {
-            List<Semestre> semestres = semestreDAO.findAll().stream()
-                    .filter(s -> anneeUniversitaire.equals(s.getAnneeUniversitaire()))
-                    .toList();
+            List<Semestre> semestres = semestreDAO.findByAnneeUniversitaire(anneeUniversitaire);
             if (semestres.isEmpty()) {
                 throw new JcompusException("Aucun semestre pour l'année " + anneeUniversitaire + ".");
             }
@@ -332,7 +316,7 @@ public class DeliberationBulletinServiceImpl implements DeliberationBulletinServ
                 credits += rs.getCreditsAcquis();
                 toutesValides &= rs.isValide();
                 compensation |= (rs.getDecision() == DecisionAcademique.VALIDE_PAR_COMPENSATION);
-                toutesUE.addAll(uniteEnseignementDAO.findBySemestreId(s.getId()));
+                toutesUE.addAll(uniteEnseignementDAO.findBySemestre(s.getId()));
             }
             double moyenneGenerale = arrondir(sommeMoyennes / semestres.size());
             List<Module> dettes = determinerDettes(etudiantId, toutesUE);
@@ -377,7 +361,7 @@ public class DeliberationBulletinServiceImpl implements DeliberationBulletinServ
             if (uesValidees.contains(ue.getId())) {
                 continue; // UE validée : ses modules sont capitalisés
             }
-            for (Module m : moduleDAO.findByUEId(ue.getId())) {
+            for (Module m : moduleDAO.findByUniteEnseignement(ue.getId())) {
                 if (!modulesValides.contains(m.getId())) {
                     dettes.add(m);
                 }
@@ -441,6 +425,80 @@ public class DeliberationBulletinServiceImpl implements DeliberationBulletinServ
         }
     }
 
+    @Override
+    public List<Bulletin> getBulletinsEtudiant(Long etudiantId) throws JcompusException {
+        exiger(etudiantId, "L'étudiant");
+        try {
+            return bulletinDAO.findByEtudiantId(etudiantId);
+        } catch (SQLException e) {
+            throw erreurBD("la lecture des bulletins de l'étudiant", e);
+        }
+    }
+
+    // ================= Export PDF du bulletin =================
+
+    @Override
+    public File exporterBulletinPDF(Long bulletinId, String cheminDestination) throws JcompusException {
+        exiger(bulletinId, "Le bulletin");
+        if (cheminDestination == null || cheminDestination.isBlank()) {
+            throw new JcompusException("Le chemin de destination est obligatoire.");
+        }
+        try {
+            Bulletin b = bulletinDAO.findById(bulletinId)
+                    .orElseThrow(() -> new JcompusException("Bulletin introuvable (id=" + bulletinId + ")."));
+            Semestre semestre = semestreDAO.findById(b.getSemestreId())
+                    .orElseThrow(() -> new JcompusException("Semestre introuvable."));
+            Utilisateur utilisateur = utilisateurDAO.findById(b.getEtudiantId())
+                    .orElseThrow(() -> new JcompusException("Étudiant introuvable."));
+            String numero = (utilisateur instanceof Etudiant etud) ? etud.getNumeroEtudiant() : "";
+
+            // Résultats déjà calculés : un par UE, et le meilleur par module
+            Map<Long, ResultatUE> resultatsUE = new HashMap<>();
+            for (ResultatUE ru : resultatDAO.findResultatsUEByEtudiant(b.getEtudiantId())) {
+                resultatsUE.put(ru.getUeId(), ru);
+            }
+            Map<Long, ResultatModule> resultatsModules = new HashMap<>();
+            for (ResultatModule rm : resultatDAO.findResultatsModulesByEtudiant(b.getEtudiantId())) {
+                resultatsModules.merge(rm.getModuleId(), rm,
+                        (a, c) -> a.getMoyenne() >= c.getMoyenne() ? a : c);
+            }
+
+            List<DonneesBulletin.LigneUE> lignes = new ArrayList<>();
+            for (UniteEnseignement ue : uniteEnseignementDAO.findBySemestre(semestre.getId())) {
+                ResultatUE ru = resultatsUE.get(ue.getId());
+                List<DonneesBulletin.LigneModule> modules = new ArrayList<>();
+                for (Module m : moduleDAO.findByUniteEnseignement(ue.getId())) {
+                    ResultatModule rm = resultatsModules.get(m.getId());
+                    modules.add(new DonneesBulletin.LigneModule(m.getCode(), m.getIntitule(),
+                            rm == null ? 0.0 : rm.getMoyenne(),
+                            rm != null && rm.isValide(),
+                            rm == null ? 0 : rm.getCreditsAcquis()));
+                }
+                lignes.add(new DonneesBulletin.LigneUE(ue.getCode(), ue.getIntitule(),
+                        ru == null ? 0.0 : ru.getMoyenne(),
+                        ru != null && ru.isValide(),
+                        ru != null && ru.isCompense(),
+                        ru == null ? 0 : ru.getCreditsAcquis(),
+                        modules));
+            }
+            int credits = lignes.stream().mapToInt(DonneesBulletin.LigneUE::credits).sum();
+
+            DonneesBulletin donnees = new DonneesBulletin(utilisateur.getNomComplet(), numero,
+                    "Semestre " + semestre.getNumero(), semestre.getAnneeUniversitaire(),
+                    b.getDateGeneration(), b.getMoyenneGenerale(), b.getDecision(), credits, lignes);
+
+            File destination = new File(cheminDestination);
+            if (destination.isDirectory()) {
+                destination = new File(destination, "bulletin_" + bulletinId + ".pdf");
+            }
+            // Factory : le service ignore comment le PDF est fabriqué
+            return DocumentExportFactory.getExporter(DocumentExportFactory.TypeDocument.BULLETIN_PDF)
+                    .exporter(donnees, destination.getPath());
+        } catch (SQLException e) {
+            throw erreurBD("l'export du bulletin", e);
+        }
+    }
+
     // ================= Statistiques du département =================
 
     @Override
@@ -490,67 +548,6 @@ public class DeliberationBulletinServiceImpl implements DeliberationBulletinServ
         }
     }
 
-    @Override
-    public File exporterBulletinPDF(Long bulletinId, String cheminDestination) throws JcompusException {
-        exiger(bulletinId, "Le bulletin");
-        if (cheminDestination == null || cheminDestination.isBlank()) {
-            throw new JcompusException("Le chemin de destination est obligatoire.");
-        }
-        try {
-            Bulletin b = bulletinDAO.findById(bulletinId)
-                    .orElseThrow(() -> new JcompusException("Bulletin introuvable (id=" + bulletinId + ")."));
-            Semestre semestre = semestreDAO.findById(b.getSemestreId())
-                    .orElseThrow(() -> new JcompusException("Semestre introuvable."));
-            Utilisateur utilisateur = utilisateurDAO.findById(b.getEtudiantId())
-                    .orElseThrow(() -> new JcompusException("Étudiant introuvable."));
-            String numero = (utilisateur instanceof Etudiant etud) ? etud.getNumeroEtudiant() : "";
-
-            // Résultats déjà calculés : un par UE, et le meilleur par module
-            Map<Long, ResultatUE> resultatsUE = new HashMap<>();
-            for (ResultatUE ru : resultatDAO.findResultatsUEByEtudiant(b.getEtudiantId())) {
-                resultatsUE.put(ru.getUeId(), ru);
-            }
-            Map<Long, ResultatModule> resultatsModules = new HashMap<>();
-            for (ResultatModule rm : resultatDAO.findResultatsModulesByEtudiant(b.getEtudiantId())) {
-                resultatsModules.merge(rm.getModuleId(), rm,
-                        (a, c) -> a.getMoyenne() >= c.getMoyenne() ? a : c);
-            }
-
-            List<DonneesBulletin.LigneUE> lignes = new ArrayList<>();
-            for (UniteEnseignement ue : uniteEnseignementDAO.findBySemestreId(semestre.getId())) {
-                ResultatUE ru = resultatsUE.get(ue.getId());
-                List<DonneesBulletin.LigneModule> modules = new ArrayList<>();
-                for (Module m : moduleDAO.findByUEId(ue.getId())) {
-                    ResultatModule rm = resultatsModules.get(m.getId());
-                    modules.add(new DonneesBulletin.LigneModule(m.getCode(), m.getIntitule(),
-                            rm == null ? 0.0 : rm.getMoyenne(),
-                            rm != null && rm.isValide(),
-                            rm == null ? 0 : rm.getCreditsAcquis()));
-                }
-                lignes.add(new DonneesBulletin.LigneUE(ue.getCode(), ue.getIntitule(),
-                        ru == null ? 0.0 : ru.getMoyenne(),
-                        ru != null && ru.isValide(),
-                        ru != null && ru.isCompense(),
-                        ru == null ? 0 : ru.getCreditsAcquis(),
-                        modules));
-            }
-            int credits = lignes.stream().mapToInt(DonneesBulletin.LigneUE::credits).sum();
-
-            DonneesBulletin donnees = new DonneesBulletin(utilisateur.getNomComplet(), numero,
-                    "Semestre " + semestre.getNumero(), semestre.getAnneeUniversitaire(),
-                    b.getDateGeneration(), b.getMoyenneGenerale(), b.getDecision(), credits, lignes);
-
-            File destination = new File(cheminDestination);
-            if (destination.isDirectory()) {
-                destination = new File(destination, "bulletin_" + bulletinId + ".pdf");
-            }
-            // Factory : le service ignore comment le PDF est fabriqué
-            return DocumentExportFactory.getExporter(DocumentExportFactory.TypeDocument.BULLETIN_PDF)
-                    .exporter(donnees, destination.getPath());
-        } catch (SQLException e) {
-            throw erreurBD("l'export du bulletin", e);
-        }
-    }
     // ================= Outils internes =================
 
     private static void exiger(Long id, String objet) throws JcompusException {
@@ -566,7 +563,25 @@ public class DeliberationBulletinServiceImpl implements DeliberationBulletinServ
     private static double arrondir(double valeur) {
         return Math.round(valeur * 100.0) / 100.0;
     }
+
     private static void publier(String type, String message, Long cibleId) {
         JcompusEventBus.getInstance().publish(new JcompusEvent(type, message, cibleId));
+    }
+    // ================= Export CSV des statistiques =================
+
+    @Override
+    public File exporterStatistiquesCSV(String anneeUniversitaire, String cheminDestination)
+            throws JcompusException {
+        if (cheminDestination == null || cheminDestination.isBlank()) {
+            throw new JcompusException("Le chemin de destination est obligatoire.");
+        }
+        // Les statistiques sont calculées par le service ; la Factory fabrique le fichier
+        Map<String, Object> stats = genererStatistiquesDepartement(anneeUniversitaire);
+        File destination = new File(cheminDestination);
+        if (destination.isDirectory()) {
+            destination = new File(destination, "statistiques_" + anneeUniversitaire + ".csv");
+        }
+        return DocumentExportFactory.getExporter(DocumentExportFactory.TypeDocument.STATISTIQUES_CSV)
+                .exporter(stats, destination.getPath());
     }
 }

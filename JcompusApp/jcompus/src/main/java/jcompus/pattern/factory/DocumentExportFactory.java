@@ -20,10 +20,7 @@ public final class DocumentExportFactory {
                 // TODO (Membre 3 ou 4) : Implémenter la liste d'émargement PDF
                 throw new UnsupportedOperationException("Export Émargement PDF à implémenter");
             };
-            case STATISTIQUES_CSV -> (donnees, chemin) -> {
-                // TODO (Membre 4) : Implémenter l'export CSV avec java.nio.file.Files
-                throw new UnsupportedOperationException("Export Statistiques CSV à implémenter");
-            };
+            case STATISTIQUES_CSV -> new StatistiquesCsvExporter();
         };
     }
 }

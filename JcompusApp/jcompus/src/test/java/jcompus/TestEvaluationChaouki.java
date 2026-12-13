@@ -33,7 +33,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
-/** Test manuel de EvaluationService. NE JAMAIS COMMITER ce fichier. */
+/** Test manuel de EvaluationService.Programme de test manuel (nécessite la base PostgreSQL locale) */
 public class TestEvaluationChaouki {
 
     private static int ok = 0;
