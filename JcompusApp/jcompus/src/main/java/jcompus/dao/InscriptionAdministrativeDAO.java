@@ -15,4 +15,7 @@ public interface InscriptionAdministrativeDAO extends GenericDAO<InscriptionAdmi
     List<Module> getModulesInscrits(Long etudiantId, String anneeUniversitaire) throws SQLException;
     void inscrireModulesPedagogiques(Long etudiantId, List<Long> moduleIds, String anneeUniversitaire) throws SQLException;
     int countInscritsByModule(Long moduleId, String anneeUniversitaire) throws SQLException;
+
+    // Ajout (Membre 1) : applique une demande de changement de module acceptée, en une transaction
+    void remplacerModulePedagogique(Long etudiantId, Long ancienModuleId, Long nouveauModuleId, String anneeUniversitaire) throws SQLException;
 }
