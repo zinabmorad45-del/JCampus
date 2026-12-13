@@ -7,9 +7,9 @@ import java.util.Optional;
 
 public interface ModuleDAO extends GenericDAO<Module, Long> {
     Optional<Module> findByCode(String code) throws SQLException;
-    List<Module> findByUEId(Long ueId) throws SQLException;
-
-    // Gestion de la table d'association module_prerequis (DS 1)
+    List<Module> findByUniteEnseignement(Long idUE) throws SQLException;
     List<Module> findPrerequisByModuleId(Long moduleId) throws SQLException;
-    void ajouterPrerequis(Long moduleId, Long prerequisId) throws SQLException;
+    void addPrerequis(Long moduleId, Long prerequisId) throws SQLException;
+    void deletePrerequisByModuleId(Long moduleId) throws SQLException;
+    void savePrerequis(Long moduleId, List<Long> prerequisIds) throws SQLException;
 }
