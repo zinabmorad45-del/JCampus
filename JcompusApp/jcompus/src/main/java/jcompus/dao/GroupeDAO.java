@@ -1,13 +1,14 @@
 package jcompus.dao;
 
 import jcompus.model.Groupe;
+import jcompus.model.enums.TypeGroupe;
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Optional;
 
 public interface GroupeDAO extends GenericDAO<Groupe, Long> {
-    List<Groupe> findByModuleId(Long moduleId) throws SQLException;
-    List<Groupe> findByEnseignantId(Long enseignantId) throws SQLException;
-    void affecterEnseignant(Long groupeId, Long enseignantId) throws SQLException;
-    void inscrireEtudiant(Long groupeId, Long etudiantId) throws SQLException;
-    int countEtudiantsInGroupe(Long groupeId) throws SQLException;
+    List<Groupe> findByModule(Long idModule) throws SQLException;
+    Optional<Groupe> findByCode(String codeGroupe) throws SQLException;
+    List<Groupe> findByEnseignant(Long idEnseignant) throws SQLException;
+    int countEtudiants(Long idGroupe) throws SQLException;
 }

@@ -5,5 +5,6 @@ import java.sql.SQLException;
 import java.util.List;
 
 public interface SemestreDAO extends GenericDAO<Semestre, Long> {
-    List<Semestre> findByNiveauId(Long niveauId) throws SQLException;
+    List<Semestre> findByNiveau(Long idNiveau) throws SQLException;
+    List<Semestre> findByAnneeUniversitaire(String annee) throws SQLException;
 }
