@@ -5,5 +5,6 @@ import java.sql.SQLException;
 import java.util.List;
 
 public interface HistoriqueProgrammeDAO extends GenericDAO<HistoriqueProgramme, Long> {
-    List<HistoriqueProgramme> findByFormationId(Long formationId) throws SQLException;
+    List<HistoriqueProgramme> findByFormation(Long idFormation) throws SQLException;
+    List<HistoriqueProgramme> findByAnnee(String annee) throws SQLException;
 }
