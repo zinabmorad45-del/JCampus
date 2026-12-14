@@ -23,4 +23,5 @@ public interface DeliberationBulletinService {
     // Export PDF & Statistiques
     File exporterBulletinPDF(Long bulletinId, String cheminDestination) throws JcompusException;
     Map<String, Object> genererStatistiquesDepartement(String anneeUniversitaire) throws JcompusException;
+    File exporterStatistiquesCSV(String anneeUniversitaire, String cheminDestination) throws JcompusException;
 }
