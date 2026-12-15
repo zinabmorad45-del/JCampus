@@ -11,4 +11,5 @@ public interface GroupeDAO extends GenericDAO<Groupe, Long> {
     Optional<Groupe> findByCode(String codeGroupe) throws SQLException;
     List<Groupe> findByEnseignant(Long idEnseignant) throws SQLException;
     int countEtudiants(Long idGroupe) throws SQLException;
+    int countEtudiantsInGroupe(Long groupeId) throws SQLException;
 }
