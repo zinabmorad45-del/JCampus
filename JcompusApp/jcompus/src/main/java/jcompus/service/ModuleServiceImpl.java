@@ -21,13 +21,15 @@ public class ModuleServiceImpl implements ModuleService {
     private final GroupeDAO groupeDAO;
     private final GroupeEtudiantDAO groupeEtudiantDAO;
     private final UtilisateurDAO utilisateurDAO;
+    private final InscriptionAdministrativeDAO inscriptionDAO;
 
     // Constructeur existant (inchangé) → délègue au constructeur complet
     public ModuleServiceImpl(ModuleDAO moduleDAO, UniteEnseignementDAO ueDAO,
                              SemestreDAO semestreDAO, NiveauDAO niveauDAO,
                              HistoriqueProgrammeDAO historiqueDAO) {
         this(moduleDAO, ueDAO, semestreDAO, niveauDAO, historiqueDAO,
-             new GroupeDAOImpl(), new GroupeEtudiantDAOImpl(), new UtilisateurDAOImpl());
+             new GroupeDAOImpl(), new GroupeEtudiantDAOImpl(), new UtilisateurDAOImpl(),
+             new InscriptionAdministrativeDAOImpl());
     }
 
     // Constructeur complet (package-private) avec tous les DAO
@@ -35,7 +37,8 @@ public class ModuleServiceImpl implements ModuleService {
                       SemestreDAO semestreDAO, NiveauDAO niveauDAO,
                       HistoriqueProgrammeDAO historiqueDAO,
                       GroupeDAO groupeDAO, GroupeEtudiantDAO groupeEtudiantDAO,
-                      UtilisateurDAO utilisateurDAO) {
+                      UtilisateurDAO utilisateurDAO,
+                      InscriptionAdministrativeDAO inscriptionDAO) {
         this.moduleDAO = moduleDAO;
         this.ueDAO = ueDAO;
         this.semestreDAO = semestreDAO;
@@ -44,6 +47,7 @@ public class ModuleServiceImpl implements ModuleService {
         this.groupeDAO = groupeDAO;
         this.groupeEtudiantDAO = groupeEtudiantDAO;
         this.utilisateurDAO = utilisateurDAO;
+        this.inscriptionDAO = inscriptionDAO;
     }
 
     @Override
@@ -369,8 +373,21 @@ public class ModuleServiceImpl implements ModuleService {
                     + nbInscrits + "/" + groupe.getCapaciteAccueil() + ").");
             }
 
-            // TODO : exiger une inscription pédagogique valide au module (annee_universitaire, valide = TRUE)
-            // quand le DAO de la tranche 1 existe.
+            // Exiger une inscription pédagogique valide au module pour l'année universitaire du semestre
+            Module module = moduleDAO.findById(groupe.getModuleId()).orElseThrow(
+                () -> new JcompusException("Module inexistant : " + groupe.getModuleId()));
+            UniteEnseignement ue = ueDAO.findById(module.getUeId()).orElseThrow(
+                () -> new JcompusException("UE inexistante : " + module.getUeId()));
+            Semestre semestre = semestreDAO.findById(ue.getSemestreId()).orElseThrow(
+                () -> new JcompusException("Semestre inexistant : " + ue.getSemestreId()));
+            String anneeUniversitaire = semestre.getAnneeUniversitaire();
+
+            List<Module> modulesInscrits = inscriptionDAO.getModulesInscrits(etudiantId, anneeUniversitaire);
+            boolean estInscrit = modulesInscrits.stream().anyMatch(m -> m.getId().equals(module.getId()));
+            if (!estInscrit) {
+                throw new JcompusException("L'étudiant " + etudiantId + " n'est pas inscrit pédagogiquement au module "
+                    + module.getCode() + " pour l'année universitaire " + anneeUniversitaire + ".");
+            }
 
             // Affectation
             groupeEtudiantDAO.addEtudiant(groupeId, etudiantId);

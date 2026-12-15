@@ -96,4 +96,9 @@ public class GroupeDAOImpl extends AbstractJdbcDAO<Groupe, Long> implements Grou
         }
         return 0;
     }
+
+    @Override
+    public int countEtudiantsInGroupe(Long groupeId) throws SQLException {
+        return countEtudiants(groupeId);
+    }
 }

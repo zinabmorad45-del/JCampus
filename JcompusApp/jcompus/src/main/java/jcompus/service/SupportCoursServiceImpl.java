@@ -6,6 +6,11 @@ import jcompus.model.SupportCours;
 import jcompus.model.enums.RoleType;
 import jcompus.model.Groupe;
 import jcompus.model.Utilisateur;
+import jcompus.model.Module;
+import jcompus.model.UniteEnseignement;
+import jcompus.model.Semestre;
+import jcompus.dao.UniteEnseignementDAO;
+import jcompus.dao.SemestreDAO;
 
 import java.sql.SQLException;
 import java.util.List;
@@ -17,17 +22,26 @@ public class SupportCoursServiceImpl implements SupportCoursService {
     private final ModuleDAO moduleDAO;
     private final GroupeDAO groupeDAO;
     private final UtilisateurDAO utilisateurDAO;
+    private final InscriptionAdministrativeDAO inscriptionDAO;
+    private final UniteEnseignementDAO ueDAO;
+    private final SemestreDAO semestreDAO;
 
     public SupportCoursServiceImpl() {
-        this(new SupportCoursDAOImpl(), new ModuleDAOImpl(), new GroupeDAOImpl(), new UtilisateurDAOImpl());
+        this(new SupportCoursDAOImpl(), new ModuleDAOImpl(), new GroupeDAOImpl(), new UtilisateurDAOImpl(),
+             new InscriptionAdministrativeDAOImpl(), new UniteEnseignementDAOImpl(), new SemestreDAOImpl());
     }
 
     SupportCoursServiceImpl(SupportCoursDAO supportCoursDAO, ModuleDAO moduleDAO,
-                            GroupeDAO groupeDAO, UtilisateurDAO utilisateurDAO) {
+                            GroupeDAO groupeDAO, UtilisateurDAO utilisateurDAO,
+                            InscriptionAdministrativeDAO inscriptionDAO,
+                            UniteEnseignementDAO ueDAO, SemestreDAO semestreDAO) {
         this.supportCoursDAO = supportCoursDAO;
         this.moduleDAO = moduleDAO;
         this.groupeDAO = groupeDAO;
         this.utilisateurDAO = utilisateurDAO;
+        this.inscriptionDAO = inscriptionDAO;
+        this.ueDAO = ueDAO;
+        this.semestreDAO = semestreDAO;
     }
 
     @Override
@@ -196,16 +210,37 @@ public class SupportCoursServiceImpl implements SupportCoursService {
             }
         }
 
-        // Module existe
+        // Module existe et récupérer l'année universitaire
+        Module module;
+        UniteEnseignement ue;
+        Semestre semestre;
+        String anneeUniversitaire;
         try {
             if (moduleDAO.findById(moduleId).isEmpty()) {
                 throw new JcompusException("Module inexistant (ID: " + moduleId + ").");
             }
+            module = moduleDAO.findById(moduleId).orElseThrow(
+                () -> new JcompusException("Module inexistant : " + moduleId));
+            ue = ueDAO.findById(module.getUeId()).orElseThrow(
+                () -> new JcompusException("UE inexistante : " + module.getUeId()));
+            semestre = semestreDAO.findById(ue.getSemestreId()).orElseThrow(
+                () -> new JcompusException("Semestre inexistant : " + ue.getSemestreId()));
+            anneeUniversitaire = semestre.getAnneeUniversitaire();
         } catch (SQLException e) {
             throw new JcompusException("Erreur lors de la vérification du module : " + e.getMessage(), e);
         }
 
-        // TODO : exiger l'inscription pédagogique valide au module quand le DAO de la tranche 1 existe
+        // Exiger une inscription pédagogique valide au module pour l'année universitaire du semestre
+        try {
+            List<Module> modulesInscrits = inscriptionDAO.getModulesInscrits(etudiantId, anneeUniversitaire);
+            boolean estInscrit = modulesInscrits.stream().anyMatch(m -> m.getId().equals(module.getId()));
+            if (!estInscrit) {
+                throw new JcompusException("L'étudiant " + etudiantId + " n'est pas inscrit pédagogiquement au module "
+                    + module.getCode() + " pour l'année universitaire " + anneeUniversitaire + ".");
+            }
+        } catch (SQLException e) {
+            throw new JcompusException("Erreur lors de la vérification de l'inscription : " + e.getMessage(), e);
+        }
 
         try {
             return supportCoursDAO.findByModule(moduleId);

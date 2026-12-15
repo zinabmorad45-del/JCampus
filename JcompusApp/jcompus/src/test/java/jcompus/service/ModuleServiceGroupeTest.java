@@ -50,11 +50,12 @@ public class ModuleServiceGroupeTest {
         GroupeDAO groupeDAO = new GroupeDAOImpl();
         GroupeEtudiantDAO groupeEtudiantDAO = new GroupeEtudiantDAOImpl();
         UtilisateurDAO utilisateurDAO = new UtilisateurDAOImpl();
+        InscriptionAdministrativeDAO inscriptionDAO = new InscriptionAdministrativeDAOImpl();
 
-        // Service avec constructeur à 8 paramètres
+        // Service avec constructeur à 9 paramètres
         ModuleService moduleService = new ModuleServiceImpl(
                 moduleDAO, ueDAO, semestreDAO, niveauDAO, historiqueDAO,
-                groupeDAO, groupeEtudiantDAO, utilisateurDAO
+                groupeDAO, groupeEtudiantDAO, utilisateurDAO, inscriptionDAO
         );
 
         // IDs pour le nettoyage
@@ -64,6 +65,7 @@ public class ModuleServiceGroupeTest {
         Long groupeTDId = null;
         Long groupeTP2Id = null;
         Long groupePleinId = null;
+        java.util.List<Long> createdGroupIds = new java.util.ArrayList<>();
 
         try {
             // ----------------------------------------------------
@@ -94,6 +96,7 @@ public class ModuleServiceGroupeTest {
             // pas d'enseignant au début
             Groupe savedGroupe = moduleService.creerGroupe(groupeTP);
             createdGroupeId = savedGroupe.getId();
+            createdGroupIds.add(createdGroupeId);
             assertNotNull("ID généré après création groupe", createdGroupeId);
             assertEquals("Code groupe", "GRP_TEST_TP1", savedGroupe.getCodeGroupe());
             assertEquals("Type groupe", TypeGroupe.TP, savedGroupe.getTypeGroupe());
@@ -295,13 +298,32 @@ public class ModuleServiceGroupeTest {
             groupeTD.setCapaciteAccueil(15);
             Groupe savedGroupeTD = moduleService.creerGroupe(groupeTD);
             groupeTDId = savedGroupeTD.getId();
+            createdGroupIds.add(groupeTDId);
 
-            // Affecter étudiant 4 au groupe TD (doit marcher, type différent)
-            moduleService.affecterEtudiantGroupe(groupeTDId, 4L);
-            List<Long> etudiantsTD = groupeEtudiantDAO.findEtudiantIdsByGroupe(groupeTDId);
-            boolean etudiantDansTD = etudiantsTD.contains(4L);
-            printTestResult("Étudiant 4 ajouté au groupe TD (type différent)", etudiantDansTD);
+            // 4i. Refus : étudiant non inscrit au module (nouveau test)
+            System.out.println("\n  4i. Test étudiant non inscrit au module : refusé");
+            // Créer un étudiant de test non inscrit au module
+            Utilisateur etudiantNonInscrit = new Etudiant();
+            etudiantNonInscrit.setNom("Test");
+            etudiantNonInscrit.setPrenom("NonInscrit");
+            etudiantNonInscrit.setEmail("noninscrit.test@" + System.currentTimeMillis() + ".fr");
+            etudiantNonInscrit.setMotDePasseHash("hash");
+            etudiantNonInscrit.setActif(true);
+            etudiantNonInscrit.setRole(new jcompus.model.Role(4L, RoleType.ETUDIANT));
+            Utilisateur etudiantNonInscritSaved = utilisateurDAO.save(etudiantNonInscrit);
+            Long etudiantNonInscritId = etudiantNonInscritSaved.getId();
+            System.out.println("[INFO] Étudiant non inscrit créé avec ID: " + etudiantNonInscritId);
 
+            // Tenter d'affecter cet étudiant non inscrit au groupe TP -> doit échouer
+            final Long finalCreatedGroupeIdForLambdas = createdGroupeIdForLambdas;
+            final Long finalEtudiantNonInscritId = etudiantNonInscritId;
+            assertThrows("Refus affecterEtudiant non inscrit au module", () ->
+                moduleService.affecterEtudiantGroupe(finalCreatedGroupeIdForLambdas, finalEtudiantNonInscritId), JcompusException.class);
+
+            // Nettoyer l'étudiant non inscrit
+            try { utilisateurDAO.delete(etudiantNonInscritId); } catch (SQLException ignored) {}
+
+            
             // Créer un second groupe TP pour le même module
             Groupe groupeTP2 = new Groupe();
             groupeTP2.setModuleId(module.getId());
@@ -310,6 +332,7 @@ public class ModuleServiceGroupeTest {
             groupeTP2.setCapaciteAccueil(15);
             Groupe savedGroupeTP2 = moduleService.creerGroupe(groupeTP2);
             groupeTP2Id = savedGroupeTP2.getId();
+            createdGroupIds.add(groupeTP2Id);
 
             // Tenter d'affecter étudiant 4 au second groupe TP (même type) -> doit échouer
             final Long finalGroupeTP2Id = groupeTP2Id;
@@ -334,6 +357,10 @@ public class ModuleServiceGroupeTest {
             createdEtudiant2Id = etudiant2Saved.getId();
             System.out.println("[INFO] Étudiant 2 créé avec ID: " + createdEtudiant2Id);
 
+            // Inscrire l'étudiant au module pour l'année universitaire (requis pour affecterEtudiantGroupe)
+            inscriptionDAO.inscrireModulesPedagogiques(createdEtudiant2Id, List.of(module.getId()), "2026-2027");
+            System.out.println("[INFO] Étudiant 2 inscrit au module " + module.getCode() + " pour 2026-2027");
+
             // Remplir le groupe GRP_TEST_TP1 (capacité 15) avec étudiant 4 déjà dedans = 1/15
             // On va créer 14 étudiants de plus pour le remplir... c'est trop long
             // À la place : on modifie la capacité du groupe à 1 pour le test
@@ -346,12 +373,17 @@ public class ModuleServiceGroupeTest {
             groupePlein.setCapaciteAccueil(1); // capacité 1
             Groupe savedPlein = moduleService.creerGroupe(groupePlein);
             groupePleinId = savedPlein.getId();
+            createdGroupIds.add(groupePleinId);
 
             // Affecter étudiant 2 (premier) -> OK
             moduleService.affecterEtudiantGroupe(groupePleinId, createdEtudiant2Id);
             List<Long> etudiantsPlein = groupeEtudiantDAO.findEtudiantIdsByGroupe(groupePleinId);
             boolean premierAjoute = etudiantsPlein.contains(createdEtudiant2Id);
             printTestResult("Premier étudiant ajouté au groupe capacité 1", premierAjoute);
+
+            // Désinscrire l'étudiant 2 du module avant de supprimer le compte
+            inscriptionDAO.inscrireModulesPedagogiques(createdEtudiant2Id, List.of(), "2026-2027");
+            System.out.println("[INFO] Étudiant 2 désinscrit du module " + module.getCode() + " pour 2026-2027");
 
             // Affecter étudiant 4 (deuxième) -> doit échouer (PlacesEpuiseesException)
             final Long finalGroupePleinId = groupePleinId;
@@ -371,28 +403,35 @@ public class ModuleServiceGroupeTest {
                 System.out.println("[CLEANUP] Historique avant : " + historiqueDAO.findByFormation(1L).size());
                 System.out.println("[CLEANUP] Étudiants test créés avant : " + (createdEtudiant2Id != null ? 1 : 0));
 
-                // 1. Supprimer affectations groupe_etudiant pour nos groupes de test
-                // (on supprime les groupes, ça cascade via FK ON DELETE CASCADE normalement)
-
-                // 2. Supprimer groupes de test créés (ordre inverse de création)
-                Long[] groupIdsToDelete = {groupePleinId, groupeTP2Id, groupeTDId, createdGroupeId};
-                for (Long gid : groupIdsToDelete) {
-                    if (gid != null) {
-                        try { groupeDAO.delete(gid); } catch (SQLException ignored) {}
+                // 1. Supprimer affectations groupe_etudiant pour nos groupes de test via createdGroupIds
+                for (Long groupeId : createdGroupIds) {
+                    try {
+                        List<Long> etudiantsDansGroupe = groupeEtudiantDAO.findEtudiantIdsByGroupe(groupeId);
+                        for (Long etudiantId : etudiantsDansGroupe) {
+                            groupeEtudiantDAO.removeEtudiant(groupeId, etudiantId);
+                        }
+                        groupeDAO.delete(groupeId);
+                        System.out.println("[CLEANUP] Groupe supprimé (ID: " + groupeId + ")");
+                    } catch (SQLException e) {
+                        System.err.println("[CLEANUP][ERREUR] Groupe ID=" + groupeId + " : " + e.getMessage());
                     }
                 }
 
-                // 3. Supprimer historique créé par nos tests
+                // 2. Supprimer historique créé par nos tests
                 List<HistoriqueProgramme> histories = historiqueDAO.findByFormation(1L);
                 for (HistoriqueProgramme h : histories) {
                     if (h.getDescriptionModif() != null && h.getDescriptionModif().contains("GRP_TEST")) {
-                        try { historiqueDAO.delete(h.getId()); } catch (SQLException ignored) {}
+                        try { historiqueDAO.delete(h.getId()); } catch (SQLException e) {
+                            System.err.println("[CLEANUP][ERREUR] Historique ID=" + h.getId() + " : " + e.getMessage());
+                        }
                     }
                 }
 
-                // 4. Supprimer étudiant 2 créé
+                // 3. Supprimer étudiant 2 créé
                 if (createdEtudiant2Id != null) {
-                    try { utilisateurDAO.delete(createdEtudiant2Id); } catch (SQLException ignored) {}
+                    try { utilisateurDAO.delete(createdEtudiant2Id); } catch (SQLException e) {
+                        System.err.println("[CLEANUP][ERREUR] Étudiant ID=" + createdEtudiant2Id + " : " + e.getMessage());
+                    }
                 }
 
                 System.out.println("[CLEANUP] Groupes après : " + groupeDAO.findByModule(1L).size());

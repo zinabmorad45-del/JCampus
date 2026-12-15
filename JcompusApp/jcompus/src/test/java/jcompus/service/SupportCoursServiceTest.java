@@ -3,6 +3,7 @@ package jcompus.service;
 import jcompus.config.DatabaseConfig;
 import jcompus.dao.*;
 import jcompus.exception.JcompusException;
+import jcompus.model.Etudiant;
 import jcompus.model.SupportCours;
 import jcompus.model.enums.RoleType;
 import jcompus.model.Utilisateur;
@@ -42,9 +43,13 @@ public class SupportCoursServiceTest {
         ModuleDAO moduleDAO = new ModuleDAOImpl();
         GroupeDAO groupeDAO = new GroupeDAOImpl();
         UtilisateurDAO utilisateurDAO = new UtilisateurDAOImpl();
+        InscriptionAdministrativeDAO inscriptionDAO = new InscriptionAdministrativeDAOImpl();
+        UniteEnseignementDAO ueDAO = new UniteEnseignementDAOImpl();
+        SemestreDAO semestreDAO = new SemestreDAOImpl();
 
         SupportCoursService supportCoursService = new SupportCoursServiceImpl(
-                supportCoursDAO, moduleDAO, groupeDAO, utilisateurDAO
+                supportCoursDAO, moduleDAO, groupeDAO, utilisateurDAO,
+                inscriptionDAO, ueDAO, semestreDAO
         );
 
         // Pour le nettoyage : IDs des supports créés et utilisateur enseignant créé
@@ -180,7 +185,28 @@ public class SupportCoursServiceTest {
             boolean consultationOk = supportsEtudiant != null && supportsEtudiant.size() >= 1;
             printTestResult("Consultation par étudiant retourne des supports", consultationOk);
 
-            // Vérifier que le support créé est bien dans la liste
+            // 8b. Test consultation refusée : étudiant non inscrit au module (nouveau test)
+            System.out.println("\n--- Test 8b : Consultation refusée : étudiant non inscrit au module ---");
+            // Créer un étudiant de test non inscrit au module
+            Utilisateur etudiantNonInscrit = new Etudiant();
+            etudiantNonInscrit.setNom("Test");
+            etudiantNonInscrit.setPrenom("NonInscrit");
+            etudiantNonInscrit.setEmail("noninscrit.support@" + System.currentTimeMillis() + ".fr");
+            etudiantNonInscrit.setMotDePasseHash("hash");
+            etudiantNonInscrit.setActif(true);
+            etudiantNonInscrit.setRole(new jcompus.model.Role(4L, RoleType.ETUDIANT));
+            Utilisateur etudiantNonInscritSaved = utilisateurDAO.save(etudiantNonInscrit);
+            Long etudiantNonInscritId = etudiantNonInscritSaved.getId();
+            System.out.println("[INFO] Étudiant non inscrit créé avec ID: " + etudiantNonInscritId);
+
+            assertThrows("Refus consultation par étudiant non inscrit au module", () -> {
+                ((SupportCoursServiceImpl) supportCoursService).consulterSupportsEtudiant(etudiantNonInscritId, 1L);
+            }, JcompusException.class);
+
+            // Nettoyer l'étudiant non inscrit
+            try { utilisateurDAO.delete(etudiantNonInscritId); } catch (SQLException ignored) {}
+
+            // Vérifier que le support créé est bien dans la liste (test 8 suite)
             boolean supportTrouve = supportsEtudiant.stream()
                     .anyMatch(s -> createdSupportId[0] != null && createdSupportId[0].equals(s.getId()));
             printTestResult("Le support publié est visible par l'étudiant", supportTrouve);
@@ -323,6 +349,22 @@ public class SupportCoursServiceTest {
         } catch (Exception e) {
             testsPassed++;
             System.out.println("  [OK] " + message + " (exception inattendue mais levée: " + e.getClass().getSimpleName() + ") : OK");
+        }
+    }
+
+    // Surcharge pour tester un type d'exception spécifique
+    private static void assertThrows(String message, ThrowingRunnable action, Class<? extends Exception> expectedType) {
+        testsRun++;
+        try {
+            action.run();
+            System.out.println("  [ECHEC] " + message + " (aucune exception levée) : ECHEC");
+        } catch (Exception e) {
+            if (expectedType.isInstance(e)) {
+                testsPassed++;
+                System.out.println("  [OK] " + message + " (exception bien levée: " + e.getClass().getSimpleName() + ") : OK");
+            } else {
+                System.out.println("  [ECHEC] " + message + " (exception de type inattendu: " + e.getClass().getSimpleName() + " vs " + expectedType.getSimpleName() + ") : ECHEC");
+            }
         }
     }
 }
