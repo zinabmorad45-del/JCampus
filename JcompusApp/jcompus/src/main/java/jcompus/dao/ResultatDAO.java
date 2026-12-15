@@ -10,6 +10,8 @@ import java.util.Optional;
 
 public interface ResultatDAO extends GenericDAO<Resultat, Long> {
     List<ResultatModule> findResultatsModulesByEtudiant(Long etudiantId) throws SQLException;
+
     List<ResultatUE> findResultatsUEByEtudiant(Long etudiantId) throws SQLException;
+
     Optional<ResultatSemestre> findResultatSemestre(Long etudiantId, Long semestreId) throws SQLException;
 }
