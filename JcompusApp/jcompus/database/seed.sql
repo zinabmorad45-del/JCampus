@@ -119,3 +119,6 @@ INSERT INTO unite_enseignement (semestre_id, code, intitule, credits_ects, coeff
 INSERT INTO module (ue_id, code, intitule, credits, coefficient, capacite_max) VALUES (1, 'MOD_JAVA', 'Java Avancé', 3, 1.0, 40) ON CONFLICT DO NOTHING;
 INSERT INTO groupe (module_id, enseignant_id, code_groupe, type_groupe, capacite_accueil) VALUES (1, 1, 'GRP_TP1', 'TP', 25) ON CONFLICT DO NOTHING;
 INSERT INTO groupe_etudiant (groupe_id, etudiant_id) VALUES (1, 2) ON CONFLICT DO NOTHING;
+
+
+

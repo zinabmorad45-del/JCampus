@@ -1,12 +1,7 @@
 package jcompus;
 
 import jcompus.annotation.AuditProxyFactory;
-import jcompus.dao.GroupeDAO;
-import jcompus.dao.AbsenceDAOImpl;
-import jcompus.dao.CalendrierUniversitaireDAOImpl;
-import jcompus.dao.JustificatifAbsenceDAOImpl;
-import jcompus.dao.SalleDAOImpl;
-import jcompus.dao.SeanceDAOImpl;
+import jcompus.dao.*;
 import jcompus.exception.ConflitHoraireException;
 import jcompus.exception.JcompusException;
 import jcompus.exception.PlacesEpuiseesException;
@@ -67,7 +62,9 @@ public class MemberZinoServicesTest {
         });
 
         // 2. Stub autonome pour GroupeDAO (en attendant la classe de la coéquipière)
-        GroupeDAO groupeDaoStub = creerGroupeDaoStub();
+        GroupeDAO groupeDaoStub = new GroupeDAOImpl() {
+        };
+              //  creerGroupeDaoStub();
 
         // 3. Instanciation des services via AuditProxyFactory
         PlanningService planningService = AuditProxyFactory.createProxy(
@@ -226,6 +223,8 @@ public class MemberZinoServicesTest {
         System.out.println("[OK] " + message);
     }
 
+    /*
+    // methode de test avant la creation de groupe DAO
     private static GroupeDAO creerGroupeDaoStub() {
         Groupe groupeTest = new Groupe(1L, 1L, 1L, "GRP_TP1", TypeGroupe.TP, 25);
         return new GroupeDAO() {
@@ -243,5 +242,5 @@ public class MemberZinoServicesTest {
             @Override public void delete(Long id) {}
             @Override public List<Groupe> findAll() { return List.of(groupeTest); }
         };
-    }
+    }*/
 }
