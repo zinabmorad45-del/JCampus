@@ -3,6 +3,7 @@ package jcompus.ui;
 import jcompus.dao.*;
 import jcompus.annotation.AuditProxyFactory;
 import jcompus.service.*;
+import jcompus.pattern.strategy.MoyennePondereeLmdStrategy;
 
 
 // Importez ici vos DAOs, implémentations de services et votre AuditProxyFactory "lbnaate brojoola li d5late tinstancier ga3 les services o les doas li kaynin mafiaaxe o ththoome hna "
@@ -23,6 +24,9 @@ public class ServiceLocator {
     private static FormationService formationService;
     private static ModuleService moduleService;
     private static SupportCoursService supportCoursService;
+    // --- Tranche 4 (Hajar) ---
+    private static EvaluationService evaluationService;
+    private static DeliberationBulletinService deliberationBulletinService;
 
     private ServiceLocator() {}
 
@@ -101,5 +105,36 @@ public class ServiceLocator {
             assiduiteService = AuditProxyFactory.createProxy(realService, AssiduiteService.class);
         }
         return assiduiteService;
+    }
+
+    // ---------------------- Partie :Évaluations, Délibérations & Reporting ----------------------//
+    public static EvaluationService getEvaluationService() {
+        if (evaluationService == null) {
+            EvaluationService realService = new EvaluationServiceImpl(
+                    new EvaluationDAOImpl(),
+                    new NoteDAOImpl(),
+                    new HistoriqueNoteDAOImpl(),
+                    new ReclamationNoteDAOImpl());
+            evaluationService = AuditProxyFactory.createProxy(realService, EvaluationService.class);
+        }
+        return evaluationService;
+    }
+
+    public static DeliberationBulletinService getDeliberationBulletinService() {
+        if (deliberationBulletinService == null) {
+            DeliberationBulletinService realService = new DeliberationBulletinServiceImpl(
+                    new NoteDAOImpl(),
+                    new EvaluationDAOImpl(),
+                    new ResultatDAOImpl(),
+                    new DeliberationDAOImpl(),
+                    new BulletinDAOImpl(),
+                    new ModuleDAOImpl(),
+                    new UniteEnseignementDAOImpl(),
+                    new SemestreDAOImpl(),
+                    new UtilisateurDAOImpl(),
+                    new MoyennePondereeLmdStrategy());
+            deliberationBulletinService = AuditProxyFactory.createProxy(realService, DeliberationBulletinService.class);
+        }
+        return deliberationBulletinService;
     }
 }
