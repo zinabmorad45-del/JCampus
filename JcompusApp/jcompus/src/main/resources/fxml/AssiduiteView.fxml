@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane fitToWidth="true"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="jcompus.controller.AssiduiteController"
+            stylesheets="@../css/styles.css"
+            style="-fx-background-color: transparent; -fx-background: #F8FAFC;">
+
+    <VBox spacing="18" style="-fx-padding: 24;">
+
+        <!-- Header -->
+        <VBox spacing="4">
+            <Label text="Gestion de l'Assiduité" styleClass="page-title"/>
+            <Label text="Suivi des absences, éligibilité aux examens et traitement des justificatifs." styleClass="page-subtitle"/>
+        </VBox>
+
+        <!-- Section 1 : Filtres & Absences -->
+        <VBox spacing="12" styleClass="card">
+            <Label text="Absences &amp; Filtrage" styleClass="section-title"/>
+
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <VBox spacing="4">
+                    <Label text="ID Étudiant" styleClass="field-label"/>
+                    <TextField fx:id="txtEtudiantId" promptText="Ex: 1" prefWidth="130"/>
+                </VBox>
+
+                <!-- Masqué pour l'Étudiant -->
+                <VBox fx:id="boxSeanceFilter" spacing="4">
+                    <Label text="ID Séance" styleClass="field-label"/>
+                    <TextField fx:id="txtSeanceId" promptText="Ex: 5" prefWidth="130"/>
+                </VBox>
+
+                <HBox spacing="8" alignment="BOTTOM_LEFT" style="-fx-padding: 18 0 0 0;">
+                    <Button fx:id="btnChargerAbsencesEtudiant" text="Absences étudiant"
+                            onAction="#handleChargerAbsencesEtudiant" styleClass="btn-secondary"/>
+                    <Button fx:id="btnChargerAbsencesSeance" text="Absences séance"
+                            onAction="#handleChargerAbsencesSeance" styleClass="btn-secondary"/>
+                    <Button fx:id="btnEnregistrerAbsence" text="+ Enregistrer absence"
+                            onAction="#handleEnregistrerAbsence" styleClass="btn-primary"/>
+                </HBox>
+
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="lblTotalNonJustifiees" text="Absences non justifiées : -" styleClass="status-badge"/>
+            </HBox>
+
+            <TableView fx:id="tblAbsences" prefHeight="210">
+                <columns>
+                    <TableColumn fx:id="colAbsenceId" text="ID" prefWidth="80"/>
+                    <TableColumn fx:id="colAbsenceEtudiantId" text="ID Étudiant" prefWidth="120"/>
+                    <TableColumn fx:id="colAbsenceSeanceId" text="ID Séance" prefWidth="120"/>
+                    <TableColumn fx:id="colAbsenceDate" text="Date d'absence" prefWidth="160"/>
+                    <TableColumn fx:id="colAbsenceJustifiee" text="Justifiée" prefWidth="120"/>
+                </columns>
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                </columnResizePolicy>
+            </TableView>
+        </VBox>
+
+        <!-- Section 2 : Éligibilité Examen -->
+        <VBox spacing="12" styleClass="card">
+            <Label text="Vérification d'éligibilité à l'examen" styleClass="section-title"/>
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <VBox spacing="4">
+                    <Label text="ID Module" styleClass="field-label"/>
+                    <TextField fx:id="txtModuleId" promptText="Ex: 2" prefWidth="130"/>
+                </VBox>
+                <VBox spacing="4">
+                    <Label text="Seuil max (optionnel)" styleClass="field-label"/>
+                    <TextField fx:id="txtSeuilMax" promptText="Défaut: 3" prefWidth="130"/>
+                </VBox>
+                <HBox alignment="BOTTOM_LEFT" style="-fx-padding: 18 0 0 0;">
+                    <Button fx:id="btnVerifierEligibilite" text="Vérifier l'éligibilité"
+                            onAction="#handleVerifierEligibilite" styleClass="btn-primary"/>
+                </HBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="lblEligibilite" text="Statut : -" styleClass="status-badge"/>
+            </HBox>
+        </VBox>
+
+        <!-- Section 3 : Justificatif (Dépôt Étudiant uniquement — masqué pour Enseignant & Responsable) -->
+        <VBox fx:id="cardJustificatifDepot" spacing="12" styleClass="card">
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <Label text="Déposer un justificatif d'absence" styleClass="section-title"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="lblStatutJustificatif" text="" styleClass="page-subtitle"/>
+            </HBox>
+
+            <GridPane hgap="12" vgap="10">
+                <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                    <Label text="ID Absence" styleClass="field-label"/>
+                    <TextField fx:id="txtAbsenceId" promptText="Sélectionnez une ligne" prefWidth="150"/>
+                </VBox>
+
+                <VBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS">
+                    <Label text="Document justificatif" styleClass="field-label"/>
+                    <HBox spacing="8">
+                        <TextField fx:id="txtCheminDocument" promptText="Chemin du fichier PDF / Image" HBox.hgrow="ALWAYS"/>
+                        <Button fx:id="btnParcourirDocument" text="Parcourir..."
+                                onAction="#handleParcourirDocument" styleClass="btn-secondary"/>
+                    </HBox>
+                </VBox>
+
+                <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="1" GridPane.columnSpan="2">
+                    <Label text="Commentaire" styleClass="field-label"/>
+                    <TextArea fx:id="txtCommentaire" promptText="Motif ou précision supplémentaire..." prefRowCount="2"/>
+                </VBox>
+            </GridPane>
+
+            <HBox spacing="10">
+                <Button fx:id="btnDeposerJustificatif" text="Déposer justificatif"
+                        onAction="#handleDeposerJustificatif" styleClass="btn-primary"/>
+                <Button fx:id="btnVoirJustificatifAbsence" text="Voir statut du justificatif"
+                        onAction="#handleVoirJustificatifAbsence" styleClass="btn-secondary"/>
+            </HBox>
+        </VBox>
+
+        <!-- Section 4 : Traitement des justificatifs (Responsable uniquement — masqué pour Étudiant & Enseignant) -->
+        <VBox fx:id="cardJustificatifsAttente" spacing="12" styleClass="card">
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <Label text="Justificatifs en attente de traitement" styleClass="section-title"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="btnRafraichirJustificatifs" text="Rafraîchir"
+                        onAction="#handleRafraichirJustificatifs" styleClass="btn-secondary"/>
+                <Button fx:id="btnAccepterJustificatif" text="Accepter"
+                        onAction="#handleAccepterJustificatif" styleClass="btn-success"/>
+                <Button fx:id="btnRefuserJustificatif" text="Refuser"
+                        onAction="#handleRefuserJustificatif" styleClass="btn-danger"/>
+            </HBox>
+
+            <TableView fx:id="tblJustificatifs" prefHeight="190">
+                <columns>
+                    <TableColumn fx:id="colJustifId" text="ID" prefWidth="70"/>
+                    <TableColumn fx:id="colJustifAbsenceId" text="ID Absence" prefWidth="100"/>
+                    <TableColumn fx:id="colJustifChemin" text="Document" prefWidth="240"/>
+                    <TableColumn fx:id="colJustifCommentaire" text="Commentaire" prefWidth="220"/>
+                    <TableColumn fx:id="colJustifStatut" text="Statut" prefWidth="120"/>
+                </columns>
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                </columnResizePolicy>
+            </TableView>
+        </VBox>
+
+    </VBox>
+</ScrollPane>

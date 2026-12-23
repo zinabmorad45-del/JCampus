@@ -333,7 +333,7 @@ public class PlanningServiceImpl implements PlanningService {
         }
 
         try {
-            return seanceDAO.findBySalleId(salleId); // Note : ajoute findBySalleId(Long salleId) ou utilise le Stream ci-dessous
+            return seanceDAO.findBySalleId(salleId);
         } catch (SQLException e) {
             throw new JcompusException("Erreur lors de la récupération des séances de la salle.", e);
         }

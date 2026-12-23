@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane fitToWidth="true"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="jcompus.controller.PlanningController"
+            stylesheets="@../css/styles.css"
+            style="-fx-background-color: transparent; -fx-background: #F8FAFC;">
+
+    <VBox spacing="18" style="-fx-padding: 24;">
+
+        <!-- Header -->
+        <VBox spacing="4">
+            <Label text="Planning &amp; Salles" styleClass="page-title"/>
+            <Label text="Gestion du calendrier universitaire, des salles disponibles et des emplois du temps." styleClass="page-subtitle"/>
+        </VBox>
+
+        <!-- Section 1 : Calendrier Universitaire (Responsable uniquement) -->
+        <VBox fx:id="cardCalendrier" spacing="12" styleClass="card">
+            <Label text="Calendrier Universitaire" styleClass="section-title"/>
+
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <VBox spacing="4">
+                    <Label text="ID" styleClass="field-label"/>
+                    <TextField fx:id="txtCalendrierId" promptText="Auto" prefWidth="70" disable="true"/>
+                </VBox>
+
+                <VBox spacing="4">
+                    <Label text="Année universitaire" styleClass="field-label"/>
+                    <TextField fx:id="txtAnneeUniversitaire" promptText="Ex: 2026/2027" prefWidth="140"/>
+                </VBox>
+
+                <VBox spacing="4">
+                    <Label text="Début inscriptions" styleClass="field-label"/>
+                    <DatePicker fx:id="dpDebutInscriptions" prefWidth="145"/>
+                </VBox>
+
+                <VBox spacing="4">
+                    <Label text="Fin inscriptions" styleClass="field-label"/>
+                    <DatePicker fx:id="dpFinInscriptions" prefWidth="145"/>
+                </VBox>
+
+                <VBox spacing="4">
+                    <Label text="Limite dépôt notes" styleClass="field-label"/>
+                    <DatePicker fx:id="dpDateLimiteDepotNotes" prefWidth="145"/>
+                </VBox>
+            </HBox>
+
+            <HBox spacing="10">
+                <Button fx:id="btnChargerCalendrier" text="Charger"
+                        onAction="#handleChargerCalendrier" styleClass="btn-secondary"/>
+                <Button fx:id="btnEnregistrerCalendrier" text="Enregistrer le calendrier"
+                        onAction="#handleEnregistrerCalendrier" styleClass="btn-primary"/>
+            </HBox>
+        </VBox>
+
+        <!-- Section 2 : Salles & Disponibilités -->
+        <VBox spacing="12" styleClass="card">
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <Label text="Salles &amp; Disponibilités" styleClass="section-title"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="btnListerSalles" text="Toutes les salles"
+                        onAction="#handleListerSalles" styleClass="btn-secondary"/>
+            </HBox>
+
+            <!-- Création de salle (Responsable uniquement) -->
+            <VBox fx:id="boxCreationSalle" spacing="10">
+                <HBox spacing="12" alignment="CENTER_LEFT">
+                    <VBox spacing="4">
+                        <Label text="Code salle" styleClass="field-label"/>
+                        <TextField fx:id="txtCodeSalle" promptText="Ex: Amphi A / B12" prefWidth="160"/>
+                    </VBox>
+                    <VBox spacing="4">
+                        <Label text="Capacité" styleClass="field-label"/>
+                        <TextField fx:id="txtCapaciteSalle" promptText="Ex: 60" prefWidth="100"/>
+                    </VBox>
+                    <HBox alignment="BOTTOM_LEFT" style="-fx-padding: 18 0 0 0;">
+                        <Button fx:id="btnCreerSalle" text="+ Créer salle"
+                                onAction="#handleCreerSalle" styleClass="btn-primary"/>
+                    </HBox>
+                </HBox>
+                <Separator/>
+            </VBox>
+
+            <!-- Recherche salles disponibles (tous les rôles académiques) -->
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <VBox spacing="4">
+                    <Label text="Date" styleClass="field-label"/>
+                    <DatePicker fx:id="dpDateDispo" prefWidth="140"/>
+                </VBox>
+                <VBox spacing="4">
+                    <Label text="Heure début" styleClass="field-label"/>
+                    <TextField fx:id="txtHeureDebutDispo" promptText="08:30" prefWidth="95"/>
+                </VBox>
+                <VBox spacing="4">
+                    <Label text="Heure fin" styleClass="field-label"/>
+                    <TextField fx:id="txtHeureFinDispo" promptText="10:30" prefWidth="95"/>
+                </VBox>
+                <VBox spacing="4">
+                    <Label text="Capacité min" styleClass="field-label"/>
+                    <TextField fx:id="txtCapaciteMinDispo" promptText="Ex: 30" prefWidth="100"/>
+                </VBox>
+                <HBox alignment="BOTTOM_LEFT" style="-fx-padding: 18 0 0 0;">
+                    <Button fx:id="btnChercherSallesDispo" text="Chercher disponibles"
+                            onAction="#handleChercherSallesDispo" styleClass="btn-secondary"/>
+                </HBox>
+            </HBox>
+
+            <TableView fx:id="tblSalles" prefHeight="150">
+                <columns>
+                    <TableColumn fx:id="colSalleId" text="ID" prefWidth="80"/>
+                    <TableColumn fx:id="colCodeSalle" text="Code Salle" prefWidth="200"/>
+                    <TableColumn fx:id="colCapaciteSalle" text="Capacité d'accueil" prefWidth="160"/>
+                </columns>
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                </columnResizePolicy>
+            </TableView>
+        </VBox>
+
+        <!-- Section 3 : Formulaire Séance (Responsable uniquement) -->
+        <VBox fx:id="cardFormulaireSeance" spacing="12" styleClass="card">
+            <Label text="Planifier / Modifier une séance" styleClass="section-title"/>
+
+            <GridPane hgap="12" vgap="10">
+                <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                    <Label text="ID Séance" styleClass="field-label"/>
+                    <TextField fx:id="txtSeanceId" promptText="Auto" prefWidth="90"/>
+                </VBox>
+                <VBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                    <Label text="ID Module" styleClass="field-label"/>
+                    <TextField fx:id="txtModuleId" promptText="Ex: 1" prefWidth="110"/>
+                </VBox>
+                <VBox spacing="4" GridPane.columnIndex="2" GridPane.rowIndex="0">
+                    <Label text="ID Groupe" styleClass="field-label"/>
+                    <TextField fx:id="txtGroupeId" promptText="Ex: 1" prefWidth="110"/>
+                </VBox>
+                <VBox spacing="4" GridPane.columnIndex="3" GridPane.rowIndex="0">
+                    <Label text="ID Salle" styleClass="field-label"/>
+                    <TextField fx:id="txtSalleId" promptText="Ex: 1" prefWidth="110"/>
+                </VBox>
+                <VBox spacing="4" GridPane.columnIndex="4" GridPane.rowIndex="0">
+                    <Label text="ID Enseignant" styleClass="field-label"/>
+                    <TextField fx:id="txtEnseignantId" promptText="Ex: 1" prefWidth="110"/>
+                </VBox>
+
+                <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="1" GridPane.columnSpan="2">
+                    <Label text="Type d'activité" styleClass="field-label"/>
+                    <ComboBox fx:id="cmbTypeActivite" promptText="Sélectionner..." maxWidth="Infinity"/>
+                </VBox>
+                <VBox spacing="4" GridPane.columnIndex="2" GridPane.rowIndex="1">
+                    <Label text="Date" styleClass="field-label"/>
+                    <DatePicker fx:id="dpDateSeance" prefWidth="140"/>
+                </VBox>
+                <VBox spacing="4" GridPane.columnIndex="3" GridPane.rowIndex="1">
+                    <Label text="Heure début" styleClass="field-label"/>
+                    <TextField fx:id="txtHeureDebutSeance" promptText="08:30" prefWidth="110"/>
+                </VBox>
+                <VBox spacing="4" GridPane.columnIndex="4" GridPane.rowIndex="1">
+                    <Label text="Heure fin" styleClass="field-label"/>
+                    <TextField fx:id="txtHeureFinSeance" promptText="10:30" prefWidth="110"/>
+                </VBox>
+            </GridPane>
+
+            <HBox spacing="10">
+                <Button fx:id="btnPlanifierSeance" text="Enregistrer la séance"
+                        onAction="#handlePlanifierSeance" styleClass="btn-primary"/>
+                <Button fx:id="btnAnnulerSeance" text="Annuler la séance"
+                        onAction="#handleAnnulerSeance" styleClass="btn-danger"/>
+                <Button fx:id="btnViderFormulaireSeance" text="Vider"
+                        onAction="#handleViderFormulaireSeance" styleClass="btn-secondary"/>
+            </HBox>
+        </VBox>
+
+        <!-- Section 4 : Filtres & Emploi du temps -->
+        <VBox spacing="12" styleClass="card">
+            <Label text="Consultation des emplois du temps" styleClass="section-title"/>
+
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <VBox fx:id="boxFiltreEtudiant" spacing="4">
+                    <Label text="ID Étudiant" styleClass="field-label"/>
+                    <HBox spacing="6">
+                        <TextField fx:id="txtFiltreEtudiantId" promptText="ID" prefWidth="70"/>
+                        <Button fx:id="btnEdtEtudiant" text="EDT" onAction="#handleChargerEdtEtudiant" styleClass="btn-secondary"/>
+                    </HBox>
+                </VBox>
+                <VBox fx:id="boxFiltreEnseignant" spacing="4">
+                    <Label text="ID Enseignant" styleClass="field-label"/>
+                    <HBox spacing="6">
+                        <TextField fx:id="txtFiltreEnseignantId" promptText="ID" prefWidth="70"/>
+                        <Button fx:id="btnEdtEnseignant" text="EDT" onAction="#handleChargerEdtEnseignant" styleClass="btn-secondary"/>
+                    </HBox>
+                </VBox>
+                <VBox fx:id="boxFiltreGroupe" spacing="4">
+                    <Label text="ID Groupe" styleClass="field-label"/>
+                    <HBox spacing="6">
+                        <TextField fx:id="txtFiltreGroupeId" promptText="ID" prefWidth="70"/>
+                        <Button fx:id="btnSeancesGroupe" text="Voir" onAction="#handleChargerSeancesGroupe" styleClass="btn-secondary"/>
+                    </HBox>
+                </VBox>
+                <VBox fx:id="boxFiltreModule" spacing="4">
+                    <Label text="ID Module" styleClass="field-label"/>
+                    <HBox spacing="6">
+                        <TextField fx:id="txtFiltreModuleId" promptText="ID" prefWidth="70"/>
+                        <Button fx:id="btnSeancesModule" text="Voir" onAction="#handleChargerSeancesModule" styleClass="btn-secondary"/>
+                    </HBox>
+                </VBox>
+                <VBox fx:id="boxFiltreSalle" spacing="4">
+                    <Label text="ID Salle" styleClass="field-label"/>
+                    <HBox spacing="6">
+                        <TextField fx:id="txtFiltreSalleId" promptText="ID" prefWidth="70"/>
+                        <Button fx:id="btnSeancesSalle" text="Voir" onAction="#handleChargerSeancesSalle" styleClass="btn-secondary"/>
+                    </HBox>
+                </VBox>
+            </HBox>
+
+            <TableView fx:id="tblSeances" prefHeight="220">
+                <columns>
+                    <TableColumn fx:id="colSeanceId" text="ID" prefWidth="60"/>
+                    <TableColumn fx:id="colSeanceModuleId" text="Module" prefWidth="80"/>
+                    <TableColumn fx:id="colSeanceGroupeId" text="Groupe" prefWidth="80"/>
+                    <TableColumn fx:id="colSeanceSalleId" text="Salle" prefWidth="80"/>
+                    <TableColumn fx:id="colSeanceEnseignantId" text="Enseignant" prefWidth="90"/>
+                    <TableColumn fx:id="colSeanceType" text="Type" prefWidth="100"/>
+                    <TableColumn fx:id="colSeanceDate" text="Date" prefWidth="110"/>
+                    <TableColumn fx:id="colSeanceDebut" text="Début" prefWidth="80"/>
+                    <TableColumn fx:id="colSeanceFin" text="Fin" prefWidth="80"/>
+                </columns>
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                </columnResizePolicy>
+            </TableView>
+        </VBox>
+
+    </VBox>
+</ScrollPane>

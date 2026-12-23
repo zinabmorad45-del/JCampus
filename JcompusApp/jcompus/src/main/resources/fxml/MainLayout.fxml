@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane prefHeight="720" prefWidth="1200"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="jcompus.controller.MainLayoutController"
+            stylesheets="@../css/styles.css">
+
+    <!-- Left Sidebar -->
+    <left>
+        <VBox prefWidth="240" spacing="6"
+              style="-fx-background-color: #FFFFFF; -fx-border-color: transparent #E2E8F0 transparent transparent; -fx-border-width: 1; -fx-padding: 20 14 20 14;">
+
+            <!-- Brand -->
+            <VBox spacing="2" style="-fx-padding: 0 8 14 8;">
+                <Label text="JCOMPUS" style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #0F172A;"/>
+                <Label text="Gestion Académique" styleClass="page-subtitle"/>
+            </VBox>
+
+            <Separator/>
+
+            <Label text="NAVIGATION" style="-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #94A3B8; -fx-padding: 10 8 4 8;"/>
+
+            <!-- Your Modules -->
+            <Button fx:id="btnNavAssiduite" text="Assiduité &amp; Absences" maxWidth="Infinity"
+                    alignment="CENTER_LEFT" onAction="#handleNavAssiduite" styleClass="btn-secondary"/>
+            <Button fx:id="btnNavPlanning" text="Planning &amp; Salles" maxWidth="Infinity"
+                    alignment="CENTER_LEFT" onAction="#handleNavPlanning" styleClass="btn-secondary"/>
+
+            <!-- Teammates' Modules (placeholders) -->
+            <Button fx:id="btnNavComptes" text="Comptes &amp; Droits" maxWidth="Infinity"
+                    alignment="CENTER_LEFT" onAction="#handleNavComptes" styleClass="btn-secondary"/>
+            <Button fx:id="btnNavInscriptions" text="Inscriptions" maxWidth="Infinity"
+                    alignment="CENTER_LEFT" onAction="#handleNavInscriptions" styleClass="btn-secondary"/>
+            <Button fx:id="btnNavFormations" text="Formations &amp; Modules" maxWidth="Infinity"
+                    alignment="CENTER_LEFT" onAction="#handleNavFormations" styleClass="btn-secondary"/>
+            <Button fx:id="btnNavEvaluations" text="Évaluations &amp; Notes" maxWidth="Infinity"
+                    alignment="CENTER_LEFT" onAction="#handleNavEvaluations" styleClass="btn-secondary"/>
+
+            <Region VBox.vgrow="ALWAYS"/>
+            <Separator/>
+
+            <Button fx:id="btnDeconnexion" text="Déconnexion" maxWidth="Infinity"
+                    onAction="#handleDeconnexion" styleClass="btn-danger"/>
+        </VBox>
+    </left>
+
+    <!-- Top Bar -->
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="12"
+              style="-fx-background-color: #FFFFFF; -fx-border-color: transparent transparent #E2E8F0 transparent; -fx-border-width: 1; -fx-padding: 14 24 14 24;">
+            <Label fx:id="lblPageTitle" text="Tableau de bord" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #0F172A;"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="lblUserNom" text="Utilisateur" style="-fx-font-weight: 600; -fx-text-fill: #334155;"/>
+            <Label fx:id="lblUserRole" text="ROLE" styleClass="status-badge"/>
+        </HBox>
+    </top>
+
+    <!-- Dynamic Center Container (<router-outlet>) -->
+    <center>
+        <StackPane fx:id="contentArea" style="-fx-background-color: #F8FAFC;">
+            <VBox alignment="CENTER" spacing="8">
+                <Label text="Bienvenue sur JCOMPUS" styleClass="page-title"/>
+                <Label text="Sélectionnez un module dans le menu de gauche pour commencer." styleClass="page-subtitle"/>
+            </VBox>
+        </StackPane>
+    </center>
+
+</BorderPane>
