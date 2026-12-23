@@ -101,7 +101,10 @@ public class EvaluationServiceImpl implements EvaluationService {
     public List<Note> getNotesEtudiant(Long etudiantId) throws JcompusException {
         exiger(etudiantId, "L'étudiant");
         try {
-            return noteDAO.findByEtudiantId(etudiantId);
+            // Un étudiant ne voit que les notes validées (publiées), jamais les brouillons
+            return noteDAO.findByEtudiantId(etudiantId).stream()
+                    .filter(Note::isValidee)
+                    .toList();
         } catch (SQLException e) {
             throw erreurBD("la lecture des notes de l'étudiant", e);
         }
@@ -317,7 +320,37 @@ public class EvaluationServiceImpl implements EvaluationService {
         }
     }
     // ---------- Outils internes ----------
+    @Override
+    public Evaluation getEvaluation(Long evaluationId) throws JcompusException {
+        exiger(evaluationId, "L'évaluation");
+        try {
+            return evaluationDAO.findById(evaluationId)
+                    .orElseThrow(() -> new JcompusException("Évaluation introuvable (id=" + evaluationId + ")."));
+        } catch (SQLException e) {
+            throw erreurBD("la lecture de l'évaluation", e);
+        }
+    }
 
+    @Override
+    public Note getNote(Long noteId) throws JcompusException {
+        exiger(noteId, "La note");
+        try {
+            return noteDAO.findById(noteId)
+                    .orElseThrow(() -> new JcompusException("Note introuvable (id=" + noteId + ")."));
+        } catch (SQLException e) {
+            throw erreurBD("la lecture de la note", e);
+        }
+    }
+
+    @Override
+    public List<ReclamationNote> getReclamationsEtudiant(Long etudiantId) throws JcompusException {
+        exiger(etudiantId, "L'étudiant");
+        try {
+            return reclamationNoteDAO.findByEtudiantId(etudiantId);
+        } catch (SQLException e) {
+            throw erreurBD("la lecture des réclamations de l'étudiant", e);
+        }
+    }
     /** Vérifie qu'un identifiant est fourni. */
     private static void exiger(Long id, String objet) throws JcompusException {
         if (id == null) {
