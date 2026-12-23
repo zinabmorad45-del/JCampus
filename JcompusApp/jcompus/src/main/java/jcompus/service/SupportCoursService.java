@@ -14,4 +14,5 @@ public interface SupportCoursService {
 
     List<SupportCours> getSupportsParModule(Long moduleId) throws JcompusException;
     List<SupportCours> getSupportsParEnseignant(Long enseignantId) throws JcompusException;
+    List<SupportCours> consulterSupportsEtudiant(Long etudiantId, Long moduleId) throws JcompusException;
 }

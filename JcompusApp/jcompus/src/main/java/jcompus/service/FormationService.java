@@ -28,6 +28,18 @@ public interface FormationService {
     @Auditable(action = "AJOUTER_UE")
     UniteEnseignement ajouterUE(UniteEnseignement ue) throws JcompusException;
     List<UniteEnseignement> getUEsParSemestre(Long semestreId) throws JcompusException;
+   
+    @Auditable(action = "SUPPRIMER_FORMATION")
+     void supprimerFormation(Long formationId) throws JcompusException;
+
+    @Auditable(action = "SUPPRIMER_NIVEAU")
+    void supprimerNiveau(Long niveauId) throws JcompusException;
+
+    @Auditable(action = "SUPPRIMER_SEMESTRE")
+    void supprimerSemestre(Long semestreId) throws JcompusException;
+
+    @Auditable(action = "SUPPRIMER_UE")
+     void supprimerUE(Long ueId) throws JcompusException;
 
     List<HistoriqueProgramme> getHistoriqueProgramme(Long formationId) throws JcompusException;
 }
