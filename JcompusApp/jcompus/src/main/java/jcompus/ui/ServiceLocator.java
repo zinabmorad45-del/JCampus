@@ -1,23 +1,8 @@
 package jcompus.ui;
 
-import jcompus.dao.AbsenceDAO;
-import jcompus.dao.AbsenceDAOImpl;
-import jcompus.dao.CalendrierUniversitaireDAO;
-import jcompus.dao.CalendrierUniversitaireDAOImpl;
-import jcompus.dao.GroupeDAO;
-import jcompus.dao.GroupeDAOImpl;
-import jcompus.dao.JustificatifAbsenceDAO;
-import jcompus.dao.JustificatifAbsenceDAOImpl;
-import jcompus.dao.SalleDAO;
-import jcompus.dao.SalleDAOImpl;
-import jcompus.dao.SeanceDAO;
-import jcompus.dao.SeanceDAOImpl;
+import jcompus.dao.*;
 import jcompus.annotation.AuditProxyFactory;
-import jcompus.service.AssiduiteService;
-import jcompus.service.AssiduiteServiceImpl;
-import jcompus.service.AuthService;
-import jcompus.service.PlanningService;
-import jcompus.service.PlanningServiceImpl;
+import jcompus.service.*;
 
 
 // Importez ici vos DAOs, implémentations de services et votre AuditProxyFactory "lbnaate brojoola li d5late tinstancier ga3 les services o les doas li kaynin mafiaaxe o ththoome hna "
@@ -34,6 +19,10 @@ public class ServiceLocator {
     private static AuthService authService;
     private static PlanningService planningService;
     private static AssiduiteService assiduiteService;
+
+    private static FormationService formationService;
+    private static ModuleService moduleService;
+    private static SupportCoursService supportCoursService;
 
     private ServiceLocator() {}
 
@@ -52,6 +41,32 @@ public class ServiceLocator {
             // authService = AuditProxyFactory.createProxy(AuthService.class, new AuthServiceImpl(...));
         }
         return authService;
+    }
+
+    public static FormationService getFormationService() {
+        if (formationService == null) {
+            formationService = AuditProxyFactory.createProxy(new FormationServiceImpl(), FormationService.class);
+        }
+        return formationService;
+    }
+    public static ModuleService getModuleService() {
+        if (moduleService == null) {
+            moduleService = AuditProxyFactory.createProxy(
+                    new ModuleServiceImpl(
+                            new ModuleDAOImpl(),
+                            new UniteEnseignementDAOImpl(),
+                            new SemestreDAOImpl(),
+                            new NiveauDAOImpl(),
+                            new HistoriqueProgrammeDAOImpl()),
+                    ModuleService.class);
+        }
+        return moduleService;
+    }
+    public static SupportCoursService getSupportCoursService() {
+        if (supportCoursService == null) {
+            supportCoursService = AuditProxyFactory.createProxy(new SupportCoursServiceImpl(), SupportCoursService.class);
+        }
+        return supportCoursService;
     }
 
     // --- PlanningService (avec AuditProxy) ---
