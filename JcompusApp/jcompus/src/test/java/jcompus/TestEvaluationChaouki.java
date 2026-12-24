@@ -151,12 +151,17 @@ public class TestEvaluationChaouki {
                     noteDAO.findById(n.getId()).orElseThrow().getValeur() == 15.0);
             verifier("Aucun historique pour un brouillon", service.getHistoriqueModificationsNote(n.getId()).isEmpty());
             verifier("getNotesEvaluation : 1 note", service.getNotesEvaluation(eid).size() == 1);
-            verifier("getNotesEtudiant contient la note",
-                    service.getNotesEtudiant(etudiantId).stream().anyMatch(x -> x.getId().equals(n.getId())));
+            verifier("getNotesEtudiant ne montre PAS un brouillon (note non validée)",
+                    service.getNotesEtudiant(etudiantId).stream().noneMatch(x -> x.getId().equals(n.getId())));
+            verifier("getNote et getEvaluation retrouvent les objets",
+                    n.getId().equals(service.getNote(n.getId()).getId())
+                            && eid.equals(service.getEvaluation(eid).getId()));
 
             System.out.println("\n--- 3. Validation puis correction avec audit ---");
             service.validerNotesEvaluation(eid);
             verifier("Note validée", noteDAO.findById(n.getId()).orElseThrow().isValidee());
+            verifier("getNotesEtudiant montre la note une fois validée",
+                    service.getNotesEtudiant(etudiantId).stream().anyMatch(x -> x.getId().equals(n.getId())));
             attendre("Modification d'une note validée SANS motif refusée", NoteInvalideException.class,
                     () -> service.saisirOuModifierNote(eid, etudiantId, 16.0, "Bien", null, auteurId));
             service.saisirOuModifierNote(eid, etudiantId, 16.0, "Très bien", "Erreur de report", auteurId);
@@ -185,7 +190,8 @@ public class TestEvaluationChaouki {
                     () -> service.deposerReclamation(n.getId(), etudiantId, "encore"));
             verifier("Présente dans les réclamations en attente",
                     service.getReclamationsEnAttente().stream().anyMatch(x -> x.getId().equals(r.getId())));
-
+            verifier("getReclamationsEtudiant contient la réclamation",
+                    service.getReclamationsEtudiant(etudiantId).stream().anyMatch(x -> x.getId().equals(r.getId())));
             System.out.println("\n--- 6. Traitement de la réclamation ---");
             attendre("Acceptation sans nouvelle note refusée", NoteInvalideException.class,
                     () -> service.traiterReclamation(r.getId(), StatutDemande.ACCEPTEE, null, "Après revue", auteurId));

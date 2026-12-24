@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane fitToWidth="true"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="jcompus.controller.DeliberationBulletinController"
+            stylesheets="@../css/styles.css"
+            style="-fx-background-color: transparent; -fx-background: #F8FAFC;">
+
+    <VBox spacing="18" style="-fx-padding: 16;">
+
+        <!-- Zone réservée au Responsable (cachée pour l'Étudiant) -->
+        <VBox fx:id="boxResponsable" spacing="18">
+
+            <VBox spacing="12" styleClass="card">
+                <Label text="Résultats, délibération et bulletin" styleClass="section-title"/>
+                <FlowPane hgap="12" vgap="10">
+                    <VBox spacing="4">
+                        <Label text="ID Étudiant" styleClass="field-label"/>
+                        <TextField fx:id="txtEtudiantId" promptText="Ex: 4" prefWidth="110"/>
+                    </VBox>
+                    <VBox spacing="4">
+                        <Label text="ID Semestre" styleClass="field-label"/>
+                        <TextField fx:id="txtSemestreId" promptText="Ex: 1" prefWidth="110"/>
+                    </VBox>
+                    <VBox spacing="4">
+                        <Label text="Année universitaire (délibération et statistiques)" styleClass="field-label"/>
+                        <TextField fx:id="txtAnnee" promptText="Ex: 2026-2027" prefWidth="220"/>
+                    </VBox>
+                </FlowPane>
+                <FlowPane hgap="10" vgap="10">
+                    <Button text="Calculer le semestre" onAction="#handleCalculerSemestre" styleClass="btn-secondary"/>
+                    <Button text="Valider la délibération annuelle" onAction="#handleValiderDeliberation"
+                            styleClass="btn-primary"/>
+                    <Button text="Générer le bulletin du semestre" onAction="#handleGenererBulletin"
+                            styleClass="btn-primary"/>
+                    <Button text="Afficher ses bulletins" onAction="#handleChargerBulletins" styleClass="btn-secondary"/>
+                </FlowPane>
+                <TextArea fx:id="txtResultat" editable="false" prefRowCount="7"
+                          promptText="Le résultat du calcul ou de la délibération s'affichera ici."/>
+            </VBox>
+
+            <VBox spacing="12" styleClass="card">
+                <Label text="Statistiques du département" styleClass="section-title"/>
+                <FlowPane hgap="10" vgap="10">
+                    <Button text="Afficher les statistiques" onAction="#handleStatistiques" styleClass="btn-primary"/>
+                    <Button text="Exporter en CSV" onAction="#handleExporterCSV" styleClass="btn-secondary"/>
+                </FlowPane>
+                <TextArea fx:id="txtStatistiques" editable="false" prefRowCount="10"
+                          promptText="Saisissez l'année universitaire ci-dessus puis affichez les statistiques."/>
+            </VBox>
+        </VBox>
+
+        <!-- Bulletins : visibles par le Responsable et par l'Étudiant -->
+        <VBox spacing="12" styleClass="card">
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label text="Bulletins" styleClass="section-title"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="Exporter le bulletin sélectionné (PDF)" onAction="#handleExporterPDF"
+                        styleClass="btn-primary"/>
+            </HBox>
+            <TableView fx:id="tblBulletins" prefHeight="200">
+                <columns>
+                    <TableColumn fx:id="colBulId" text="ID" prefWidth="60"/>
+                    <TableColumn fx:id="colBulSemestre" text="Semestre" prefWidth="120"/>
+                    <TableColumn fx:id="colBulDate" text="Date" prefWidth="110"/>
+                    <TableColumn fx:id="colBulMoyenne" text="Moyenne" prefWidth="100"/>
+                    <TableColumn fx:id="colBulDecision" text="Décision" prefWidth="200"/>
+                </columns>
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                </columnResizePolicy>
+            </TableView>
+        </VBox>
+
+    </VBox>
+</ScrollPane>
