@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<!--
+  Vue : gestion des formations, niveaux, semestres, UE et historique.
+  Contrôleur : jcompus.controller.FormationController
+  Les fx:id et les onAction correspondent à l'en-tête du contrôleur.
+  Le style vient de styles.css (classes partagées) : aucun style en ligne ici.
+-->
+<ScrollPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="jcompus.controller.FormationController"
+            fitToWidth="true" styleClass="edge-to-edge">
+    <content>
+        <VBox spacing="16">
+            <padding>
+                <Insets top="20" right="20" bottom="20" left="20"/>
+            </padding>
+
+            <VBox spacing="2">
+                <Label text="Formations" styleClass="page-title"/>
+                <Label text="Structure pédagogique : formations, niveaux, semestres et unités d'enseignement"
+                       styleClass="page-subtitle"/>
+            </VBox>
+
+            <!-- ===== Formations ===== -->
+            <VBox styleClass="card" spacing="10">
+                <Label text="Formations" styleClass="section-title"/>
+                <HBox spacing="8">
+                    <TextField fx:id="txtCodeFormation" promptText="Code" prefWidth="110"/>
+                    <TextField fx:id="txtIntituleFormation" promptText="Intitulé" HBox.hgrow="ALWAYS"/>
+                    <TextField fx:id="txtDiplome" promptText="Diplôme" prefWidth="150"/>
+                    <TextField fx:id="txtRegleCompensation" promptText="Règle de compensation" prefWidth="220"/>
+                </HBox>
+                <HBox spacing="8">
+                    <TextField fx:id="txtAnneeUniversitaire" promptText="Année (2026-2027)" prefWidth="150"/>
+                    <Button fx:id="btnCreerFormation" text="Créer" styleClass="btn-primary"
+                            onAction="#handleCreerFormation"/>
+                    <Button fx:id="btnModifierFormation" text="Modifier" styleClass="btn-secondary"
+                            onAction="#handleModifierFormation"/>
+                    <Button fx:id="btnSupprimerFormation" text="Supprimer" styleClass="btn-danger"
+                            onAction="#handleSupprimerFormation"/>
+                    <Button fx:id="btnActualiser" text="Actualiser" styleClass="btn-secondary"
+                            onAction="#handleActualiser"/>
+                </HBox>
+                <TableView fx:id="tblFormations" prefHeight="170">
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="colFormationCode" text="Code"/>
+                        <TableColumn fx:id="colFormationIntitule" text="Intitulé"/>
+                        <TableColumn fx:id="colFormationDiplome" text="Diplôme"/>
+                        <TableColumn fx:id="colFormationRegle" text="Règle de compensation"/>
+                    </columns>
+                </TableView>
+            </VBox>
+
+            <!-- ===== Niveaux ===== -->
+            <VBox styleClass="card" spacing="10">
+                <Label text="Niveaux de la formation sélectionnée" styleClass="section-title"/>
+                <HBox spacing="8">
+                    <TextField fx:id="txtNiveauNumero" promptText="Numéro" prefWidth="90"/>
+                    <TextField fx:id="txtNiveauIntitule" promptText="Intitulé" HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="btnAjouterNiveau" text="Ajouter" styleClass="btn-primary"
+                            onAction="#handleAjouterNiveau"/>
+                    <Button fx:id="btnSupprimerNiveau" text="Supprimer" styleClass="btn-danger"
+                            onAction="#handleSupprimerNiveau"/>
+                </HBox>
+                <TableView fx:id="tblNiveaux" prefHeight="140">
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="colNiveauNumero" text="Numéro"/>
+                        <TableColumn fx:id="colNiveauIntitule" text="Intitulé"/>
+                    </columns>
+                </TableView>
+            </VBox>
+
+            <!-- ===== Semestres ===== -->
+            <VBox styleClass="card" spacing="10">
+                <Label text="Semestres du niveau sélectionné" styleClass="section-title"/>
+                <HBox spacing="8">
+                    <TextField fx:id="txtSemestreNumero" promptText="Numéro" prefWidth="90"/>
+                    <DatePicker fx:id="dpSemestreDebut" promptText="Début"/>
+                    <DatePicker fx:id="dpSemestreFin" promptText="Fin"/>
+                    <TextField fx:id="txtSemestreAnnee" promptText="Année (2026-2027)" prefWidth="150"/>
+                    <Button fx:id="btnAjouterSemestre" text="Ajouter" styleClass="btn-primary"
+                            onAction="#handleAjouterSemestre"/>
+                    <Button fx:id="btnSupprimerSemestre" text="Supprimer" styleClass="btn-danger"
+                            onAction="#handleSupprimerSemestre"/>
+                </HBox>
+                <TableView fx:id="tblSemestres" prefHeight="140">
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="colSemestreNumero" text="Numéro"/>
+                        <TableColumn fx:id="colSemestreDebut" text="Début"/>
+                        <TableColumn fx:id="colSemestreFin" text="Fin"/>
+                        <TableColumn fx:id="colSemestreAnnee" text="Année universitaire"/>
+                    </columns>
+                </TableView>
+            </VBox>
+
+            <!-- ===== Unités d'enseignement ===== -->
+            <VBox styleClass="card" spacing="10">
+                <Label text="Unités d'enseignement du semestre sélectionné" styleClass="section-title"/>
+                <HBox spacing="8">
+                    <TextField fx:id="txtUECode" promptText="Code" prefWidth="110"/>
+                    <TextField fx:id="txtUEIntitule" promptText="Intitulé" HBox.hgrow="ALWAYS"/>
+                    <TextField fx:id="txtUECredits" promptText="Crédits ECTS" prefWidth="110"/>
+                    <TextField fx:id="txtUECoefficient" promptText="Coefficient" prefWidth="110"/>
+                    <Button fx:id="btnAjouterUE" text="Ajouter" styleClass="btn-primary"
+                            onAction="#handleAjouterUE"/>
+                    <Button fx:id="btnSupprimerUE" text="Supprimer" styleClass="btn-danger"
+                            onAction="#handleSupprimerUE"/>
+                </HBox>
+                <TableView fx:id="tblUEs" prefHeight="140">
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="colUECode" text="Code"/>
+                        <TableColumn fx:id="colUEIntitule" text="Intitulé"/>
+                        <TableColumn fx:id="colUECredits" text="Crédits ECTS"/>
+                        <TableColumn fx:id="colUECoefficient" text="Coefficient"/>
+                    </columns>
+                </TableView>
+            </VBox>
+
+            <!-- ===== Historique (lecture seule) ===== -->
+            <VBox styleClass="card" spacing="10">
+                <Label text="Historique du programme" styleClass="section-title"/>
+                <TableView fx:id="tblHistorique" prefHeight="160">
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="colHistDate" text="Date"/>
+                        <TableColumn fx:id="colHistAnnee" text="Année"/>
+                        <TableColumn fx:id="colHistEntite" text="Entité modifiée"/>
+                        <TableColumn fx:id="colHistDescription" text="Description"/>
+                    </columns>
+                </TableView>
+            </VBox>
+        </VBox>
+    </content>
+</ScrollPane>

@@ -175,7 +175,8 @@ public class FormationController implements Initializable {
                 dpSemestreDebut, dpSemestreFin, txtSemestreAnnee, txtUECode, txtUEIntitule,
                 txtUECredits, txtUECoefficient};
         for (Node n : champs) {
-            n.setDisable(!canEdit);
+            n.setVisible(canEdit);
+            n.setManaged(canEdit);
         }
     }
 

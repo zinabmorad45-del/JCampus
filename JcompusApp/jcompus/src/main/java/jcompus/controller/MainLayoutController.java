@@ -151,8 +151,7 @@ public class MainLayoutController implements Initializable {
 
     @FXML
     private void handleNavEvaluations() {
-        // loadCenterView("/fxml/EvaluationsView.fxml", "Évaluations & Notes");
-        AlertHelper.showWarning("Bientôt disponible", "La vue Évaluations & Notes sera branchée ici.");
+        loadCenterView("/fxml/EvaluationsView.fxml", "Évaluations & Notes");
     }
 
     @FXML

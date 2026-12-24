@@ -7,6 +7,7 @@ import javafx.fxml.Initializable;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.util.StringConverter;
 import jcompus.model.Formation;
@@ -38,6 +39,7 @@ import java.util.function.Function;
  * - lblListe (titre de la liste affichée)
  *
  * Publication (ENSEIGNANT uniquement) :
+ * - cardPublication (VBox qui contient tout le bloc de publication)
  * - txtTitre, txtContenu (TextArea), txtCheminFichier, dpDateImportante
  * - btnParcourir, btnPublier, btnMesSupports
  *
@@ -62,6 +64,7 @@ public class SupportCoursController implements Initializable {
     @FXML private Label lblListe;
 
     // Publication
+    @FXML private VBox cardPublication;
     @FXML private TextField txtTitre, txtCheminFichier;
     @FXML private TextArea txtContenu;
     @FXML private DatePicker dpDateImportante;
@@ -122,8 +125,7 @@ public class SupportCoursController implements Initializable {
         boolean enseignant = session.isEnseignant();
         boolean peutSupprimer = enseignant || session.isAdmin();
 
-        Node[] publication = {txtTitre, txtContenu, txtCheminFichier, dpDateImportante,
-                btnParcourir, btnPublier, btnMesSupports};
+        Node[] publication = {cardPublication, btnMesSupports};
         for (Node n : publication) {
             n.setVisible(enseignant);
             n.setManaged(enseignant);
