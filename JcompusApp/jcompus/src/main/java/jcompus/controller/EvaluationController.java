@@ -229,8 +229,7 @@ public class EvaluationController implements Initializable {
         retirerOngletSi(tabSaisie, !session.isEnseignant());
         retirerOngletSi(tabMesNotes, !session.isEtudiant());
         retirerOngletSi(tabReclamations, !session.isResponsable());
-        retirerOngletSi(tabDeliberations, !session.isResponsable());
-    }
+        retirerOngletSi(tabDeliberations, !session.isResponsable() && !session.isEtudiant());    }
 
     private void retirerOngletSi(Tab onglet, boolean condition) {
         if (condition && onglet != null) {
