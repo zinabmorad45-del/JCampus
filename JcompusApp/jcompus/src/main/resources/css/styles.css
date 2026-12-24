@@ -155,10 +155,23 @@
 }
 
 .table-row-cell:selected {
-    -fx-background-color: #EFF6FF;
+    -fx-background-color: #DBEAFE;
     -fx-text-fill: #0F172A;
 }
 
 .table-row-cell:selected .text {
     -fx-fill: #0F172A;
+}
+
+/* --- Tableaux : en-tetes et cellules alignes a gauche --- */
+.table-view .column-header .label {
+    -fx-alignment: CENTER_LEFT;
+}
+.table-view .table-cell {
+    -fx-border-color: transparent;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 0 10 0 16;
+}
+.table-row-cell:selected .table-cell {
+    -fx-text-fill: #0F172A;
 }
