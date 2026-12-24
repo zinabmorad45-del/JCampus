@@ -218,6 +218,17 @@ public class EvaluationController implements Initializable {
                 .addListener((obs, ancienne, choisie) -> noteSelectionnee(choisie));
         tblReclamations.getSelectionModel().selectedItemProperty()
                 .addListener((obs, ancienne, choisie) -> reclamationSelectionnee(choisie));
+        dpEvalDate.setConverter(new javafx.util.StringConverter<LocalDate>() {
+            @Override
+            public String toString(LocalDate d) {
+                return d == null ? "" : d.format(FORMAT_DATE);
+            }
+
+            @Override
+            public LocalDate fromString(String s) {
+                return (s == null || s.isBlank()) ? null : LocalDate.parse(s.trim(), FORMAT_DATE);
+            }
+        });
     }
 
     /** Un utilisateur ne voit que les onglets de son rôle (règle d'or UX du guide). */

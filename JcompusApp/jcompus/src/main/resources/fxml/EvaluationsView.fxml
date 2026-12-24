@@ -63,8 +63,7 @@
                                 </VBox>
                                 <VBox spacing="4">
                                     <Label text="Type" styleClass="field-label"/>
-                                    <ComboBox fx:id="cmbEvalType" prefWidth="170"/>
-                                </VBox>
+                                    <ComboBox fx:id="cmbEvalType" prefWidth="230"/>                                </VBox>
                                 <VBox spacing="4">
                                     <Label text="Date" styleClass="field-label"/>
                                     <DatePicker fx:id="dpEvalDate" prefWidth="150"/>
