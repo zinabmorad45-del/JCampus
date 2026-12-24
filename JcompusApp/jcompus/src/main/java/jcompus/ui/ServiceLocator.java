@@ -8,7 +8,15 @@ import jcompus.service.*;
 // Importez ici vos DAOs, implémentations de services et votre AuditProxyFactory "lbnaate brojoola li d5late tinstancier ga3 les services o les doas li kaynin mafiaaxe o ththoome hna "
 
 public class ServiceLocator {
-
+    // --- Partie Amal (membre 1) ---
+    // --- DAOs partagés (instanciés une seule fois) ---
+    private static UtilisateurDAO utilisateurDAO;
+    private static RoleDAO roleDAO;
+    private static NotificationDAO notificationDAO;
+    // --- Services ---
+    private static AuthService authService;
+    private static InscriptionService inscriptionService;
+    private static UtilisateurService utilisateurService;
 
 
     //----------------------Partie de Zineb Assuidite Serivice + planning service ----------------------------//
@@ -16,7 +24,7 @@ public class ServiceLocator {
     private static SeanceDAO seanceDAO;
 
     // --- Services ---
-    private static AuthService authService;
+
     private static PlanningService planningService;
     private static AssiduiteService assiduiteService;
 
@@ -34,14 +42,6 @@ public class ServiceLocator {
         return seanceDAO;
     }
 
-    // Exemple d'instance unique (à dupliquer pour chaque service de votre projet)
-    public static AuthService getAuthService() {
-        if (authService == null) {
-            // Exemple :
-            // authService = AuditProxyFactory.createProxy(AuthService.class, new AuthServiceImpl(...));
-        }
-        return authService;
-    }
 
     public static FormationService getFormationService() {
         if (formationService == null) {
@@ -102,4 +102,67 @@ public class ServiceLocator {
         }
         return assiduiteService;
     }
+//---------------------- Partie de Amal (membre 1) : Auth, Inscription et Utilisateur ----------------------------//
+
+// --- Helpers DAO partagés (utilisés par plusieurs services) ---
+private static UtilisateurDAO getUtilisateurDAO() {
+    if (utilisateurDAO == null) {
+        utilisateurDAO = new UtilisateurDAOImpl();
+    }
+    return utilisateurDAO;
+}
+
+private static RoleDAO getRoleDAO() {
+    if (roleDAO == null) {
+        roleDAO = new RoleDAOImpl();
+    }
+    return roleDAO;
+}
+
+private static NotificationDAO getNotificationDAO() {
+    if (notificationDAO == null) {
+        notificationDAO = new NotificationDAOImpl();
+    }
+    return notificationDAO;
+}
+
+// --- AuthService (avec AuditProxy) : connexion, profil et mot de passe ---
+public static AuthService getAuthService() {
+    if (authService == null) {
+        AuthService realService = new AuthServiceImpl(
+                getUtilisateurDAO(),
+                getRoleDAO()
+        );
+        authService = AuditProxyFactory.createProxy(realService, AuthService.class);
+    }
+    return authService;
+}
+
+// --- InscriptionService (avec AuditProxy) : inscriptions et demandes de changement de module ---
+public static InscriptionService getInscriptionService() {
+    if (inscriptionService == null) {
+        InscriptionService realService = new InscriptionServiceImpl(
+                new InscriptionAdministrativeDAOImpl(),
+                new ModuleDAOImpl(),
+                new DemandeModificationChoixDAOImpl(),
+                getUtilisateurDAO(),
+                getNotificationDAO()
+        );
+        inscriptionService = AuditProxyFactory.createProxy(realService, InscriptionService.class);
+    }
+    return inscriptionService;
+}
+
+// --- UtilisateurService (avec AuditProxy) : comptes, rôles et permissions ---
+public static UtilisateurService getUtilisateurService() {
+    if (utilisateurService == null) {
+        UtilisateurService realService = new UtilisateurServiceImpl(
+                getUtilisateurDAO(),
+                getRoleDAO(),
+                getNotificationDAO()
+        );
+        utilisateurService = AuditProxyFactory.createProxy(realService, UtilisateurService.class);
+    }
+    return utilisateurService;
+}
 }

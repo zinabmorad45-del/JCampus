@@ -29,18 +29,29 @@ import java.util.ResourceBundle;
  */
 public class MainLayoutController implements Initializable {
 
-    @FXML private Button btnNavAssiduite;
-    @FXML private Button btnNavPlanning;
-    @FXML private Button btnNavComptes;
-    @FXML private Button btnNavInscriptions;
-    @FXML private Button btnNavFormations;
-    @FXML private Button btnNavEvaluations;
-    @FXML private Button btnDeconnexion;
+    @FXML
+    private Button btnNavAssiduite;
+    @FXML
+    private Button btnNavPlanning;
+    @FXML
+    private Button btnNavComptes;
+    @FXML
+    private Button btnNavInscriptions;
+    @FXML
+    private Button btnNavFormations;
+    @FXML
+    private Button btnNavEvaluations;
+    @FXML
+    private Button btnDeconnexion;
 
-    @FXML private Label lblPageTitle;
-    @FXML private Label lblUserNom;
-    @FXML private Label lblUserRole;
-    @FXML private StackPane contentArea;
+    @FXML
+    private Label lblPageTitle;
+    @FXML
+    private Label lblUserNom;
+    @FXML
+    private Label lblUserRole;
+    @FXML
+    private StackPane contentArea;
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
@@ -113,17 +124,24 @@ public class MainLayoutController implements Initializable {
 
     // --- Modules des coéquipières (à décommenter dès que leurs .fxml sont prêts) ---
 
+
+    // --- Partie de Amal (membre 1) : Comptes & Inscriptions ---
+
+    // Clic sur « Comptes & Droits » (visible seulement pour l'Admin) :
+    // ouvre l'écran de gestion des comptes, des rôles et des permissions (ComptesController).
     @FXML
     private void handleNavComptes() {
-        // loadCenterView("/fxml/ComptesView.fxml", "Comptes & Droits");
-        AlertHelper.showWarning("Bientôt disponible", "La vue Comptes & Droits sera branchée ici.");
+        loadCenterView("/fxml/ComptesView.fxml", "Comptes & Droits");
     }
 
+    // Clic sur « Inscriptions » (visible pour l'Étudiant et le Responsable) :
+    // ouvre l'écran des inscriptions aux modules, des demandes de changement
+    // et des inscriptions administratives (InscriptionsController).
     @FXML
     private void handleNavInscriptions() {
-        // loadCenterView("/fxml/InscriptionsView.fxml", "Inscriptions");
-        AlertHelper.showWarning("Bientôt disponible", "La vue Inscriptions sera branchée ici.");
+        loadCenterView("/fxml/InscriptionsView.fxml", "Inscriptions");
     }
+
 
     @FXML
     private void handleNavFormations() {
