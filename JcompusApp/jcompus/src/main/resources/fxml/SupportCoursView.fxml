@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<!--
+  Vue : supports de cours (publication par l'enseignant, consultation par tous).
+  Contrôleur : jcompus.controller.SupportCoursController
+  Les fx:id et les onAction correspondent à l'en-tête du contrôleur.
+  Le style vient de styles.css (classes partagées) : aucun style en ligne ici.
+-->
+<ScrollPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="jcompus.controller.SupportCoursController"
+            fitToWidth="true" styleClass="edge-to-edge">
+    <content>
+        <VBox spacing="16">
+            <padding>
+                <Insets top="20" right="20" bottom="20" left="20"/>
+            </padding>
+
+            <VBox spacing="2">
+                <Label text="Supports de cours" styleClass="page-title"/>
+                <Label text="Consulter et publier les supports pédagogiques d'un module"
+                       styleClass="page-subtitle"/>
+            </VBox>
+
+            <!-- ===== Navigation ===== -->
+            <VBox styleClass="card" spacing="10">
+                <Label text="Choisir le module" styleClass="section-title"/>
+                <HBox spacing="8">
+                    <ComboBox fx:id="cmbFormation" promptText="Formation" prefWidth="240"/>
+                    <ComboBox fx:id="cmbNiveau" promptText="Niveau" prefWidth="180"/>
+                    <ComboBox fx:id="cmbSemestre" promptText="Semestre" prefWidth="180"/>
+                    <ComboBox fx:id="cmbUE" promptText="Unité d'enseignement" prefWidth="240"/>
+                    <ComboBox fx:id="cmbModule" promptText="Module" prefWidth="240"/>
+                </HBox>
+            </VBox>
+
+            <!-- ===== Publication (enseignant uniquement : masquée pour les autres rôles) ===== -->
+            <VBox fx:id="cardPublication" styleClass="card" spacing="10">
+                <Label text="Publier un support" styleClass="section-title"/>
+                <TextField fx:id="txtTitre" promptText="Titre du support"/>
+                <TextArea fx:id="txtContenu" promptText="Contenu ou description" prefRowCount="3" wrapText="true"/>
+                <HBox spacing="8">
+                    <TextField fx:id="txtCheminFichier" promptText="Chemin du fichier" HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="btnParcourir" text="Parcourir..." styleClass="btn-secondary"
+                            onAction="#handleParcourir"/>
+                    <DatePicker fx:id="dpDateImportante" promptText="Date importante"/>
+                    <Button fx:id="btnPublier" text="Publier" styleClass="btn-primary"
+                            onAction="#handlePublier"/>
+                </HBox>
+            </VBox>
+
+            <!-- ===== Liste ===== -->
+            <VBox styleClass="card" spacing="10">
+                <HBox spacing="8">
+                    <Label fx:id="lblListe" styleClass="section-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="btnMesSupports" text="Mes supports" styleClass="btn-secondary"
+                            onAction="#handleMesSupports"/>
+                    <Button fx:id="btnSupprimer" text="Supprimer" styleClass="btn-danger"
+                            onAction="#handleSupprimer"/>
+                </HBox>
+                <TableView fx:id="tblSupports" prefHeight="260">
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="colTitre" text="Titre"/>
+                        <TableColumn fx:id="colContenu" text="Contenu"/>
+                        <TableColumn fx:id="colFichier" text="Fichier"/>
+                        <TableColumn fx:id="colDateImportante" text="Date importante"/>
+                        <TableColumn fx:id="colEnseignant" text="Enseignant (id)"/>
+                    </columns>
+                </TableView>
+            </VBox>
+        </VBox>
+    </content>
+</ScrollPane>

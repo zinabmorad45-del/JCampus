@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<!--
+  Vue : modules, prérequis, groupes et affectations.
+  Contrôleur : jcompus.controller.ModuleController
+  Les fx:id et les onAction correspondent à l'en-tête du contrôleur.
+  Le style vient de styles.css (classes partagées) : aucun style en ligne ici.
+-->
+<ScrollPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="jcompus.controller.ModuleController"
+            fitToWidth="true" styleClass="edge-to-edge">
+    <content>
+        <VBox spacing="16">
+            <padding>
+                <Insets top="20" right="20" bottom="20" left="20"/>
+            </padding>
+
+            <VBox spacing="2">
+                <Label text="Modules" styleClass="page-title"/>
+                <Label text="Modules, prérequis, groupes de TD/TP et affectations"
+                       styleClass="page-subtitle"/>
+            </VBox>
+
+            <!-- ===== Navigation ===== -->
+            <VBox styleClass="card" spacing="10">
+                <Label text="Choisir l'unité d'enseignement" styleClass="section-title"/>
+                <HBox spacing="8">
+                    <ComboBox fx:id="cmbFormation" promptText="Formation" prefWidth="260"/>
+                    <ComboBox fx:id="cmbNiveau" promptText="Niveau" prefWidth="200"/>
+                    <ComboBox fx:id="cmbSemestre" promptText="Semestre" prefWidth="200"/>
+                    <ComboBox fx:id="cmbUE" promptText="Unité d'enseignement" prefWidth="260"/>
+                </HBox>
+            </VBox>
+
+            <!-- ===== Modules ===== -->
+            <VBox styleClass="card" spacing="10">
+                <Label text="Modules de l'unité d'enseignement" styleClass="section-title"/>
+                <HBox spacing="8">
+                    <TextField fx:id="txtModuleCode" promptText="Code" prefWidth="110"/>
+                    <TextField fx:id="txtModuleIntitule" promptText="Intitulé" HBox.hgrow="ALWAYS"/>
+                    <TextField fx:id="txtModalite" promptText="Modalité d'évaluation" prefWidth="200"/>
+                </HBox>
+                <HBox spacing="8">
+                    <TextField fx:id="txtVolumeCM" promptText="Heures CM" prefWidth="100"/>
+                    <TextField fx:id="txtVolumeTD" promptText="Heures TD" prefWidth="100"/>
+                    <TextField fx:id="txtVolumeTP" promptText="Heures TP" prefWidth="100"/>
+                    <TextField fx:id="txtModuleCredits" promptText="Crédits" prefWidth="90"/>
+                    <TextField fx:id="txtModuleCoefficient" promptText="Coefficient" prefWidth="100"/>
+                    <TextField fx:id="txtCapaciteMax" promptText="Capacité max" prefWidth="110"/>
+                    <Button fx:id="btnCreerModule" text="Créer" styleClass="btn-primary"
+                            onAction="#handleCreerModule"/>
+                    <Button fx:id="btnModifierModule" text="Modifier" styleClass="btn-secondary"
+                            onAction="#handleModifierModule"/>
+                </HBox>
+                <TableView fx:id="tblModules" prefHeight="200">
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="colModuleCode" text="Code"/>
+                        <TableColumn fx:id="colModuleIntitule" text="Intitulé"/>
+                        <TableColumn fx:id="colModuleCM" text="CM"/>
+                        <TableColumn fx:id="colModuleTD" text="TD"/>
+                        <TableColumn fx:id="colModuleTP" text="TP"/>
+                        <TableColumn fx:id="colModuleCredits" text="Crédits"/>
+                        <TableColumn fx:id="colModuleCoefficient" text="Coefficient"/>
+                        <TableColumn fx:id="colModuleCapacite" text="Capacité"/>
+                        <TableColumn fx:id="colModuleModalite" text="Modalité"/>
+                    </columns>
+                </TableView>
+            </VBox>
+
+            <!-- ===== Prérequis ===== -->
+            <VBox styleClass="card" spacing="10">
+                <Label text="Prérequis du module sélectionné" styleClass="section-title"/>
+                <HBox spacing="8">
+                    <ComboBox fx:id="cmbPrerequis" promptText="Module prérequis" prefWidth="320"/>
+                    <Button fx:id="btnAjouterPrerequis" text="Ajouter" styleClass="btn-primary"
+                            onAction="#handleAjouterPrerequis"/>
+                </HBox>
+                <TableView fx:id="tblPrerequis" prefHeight="130">
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="colPrereqCode" text="Code"/>
+                        <TableColumn fx:id="colPrereqIntitule" text="Intitulé"/>
+                    </columns>
+                </TableView>
+            </VBox>
+
+            <!-- ===== Groupes ===== -->
+            <VBox styleClass="card" spacing="10">
+                <Label text="Groupes du module sélectionné" styleClass="section-title"/>
+                <HBox spacing="8">
+                    <TextField fx:id="txtGroupeCode" promptText="Code du groupe" prefWidth="150"/>
+                    <ComboBox fx:id="cmbTypeGroupe" promptText="Type" prefWidth="130"/>
+                    <TextField fx:id="txtGroupeCapacite" promptText="Capacité" prefWidth="100"/>
+                    <Button fx:id="btnCreerGroupe" text="Créer le groupe" styleClass="btn-primary"
+                            onAction="#handleCreerGroupe"/>
+                </HBox>
+                <HBox spacing="8">
+                    <TextField fx:id="txtEnseignantId" promptText="Identifiant enseignant" prefWidth="170"/>
+                    <Button fx:id="btnAffecterEnseignant" text="Affecter l'enseignant" styleClass="btn-secondary"
+                            onAction="#handleAffecterEnseignant"/>
+                    <TextField fx:id="txtEtudiantId" promptText="Identifiant étudiant" prefWidth="170"/>
+                    <Button fx:id="btnAffecterEtudiant" text="Affecter l'étudiant" styleClass="btn-secondary"
+                            onAction="#handleAffecterEtudiant"/>
+                </HBox>
+                <TableView fx:id="tblGroupes" prefHeight="150">
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="colGroupeCode" text="Code"/>
+                        <TableColumn fx:id="colGroupeType" text="Type"/>
+                        <TableColumn fx:id="colGroupeCapacite" text="Capacité"/>
+                        <TableColumn fx:id="colGroupeEnseignant" text="Enseignant (id)"/>
+                    </columns>
+                </TableView>
+            </VBox>
+        </VBox>
+    </content>
+</ScrollPane>

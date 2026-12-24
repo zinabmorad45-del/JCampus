@@ -166,7 +166,8 @@ public class ModuleController implements Initializable {
                 cmbPrerequis, txtGroupeCode, cmbTypeGroupe, txtGroupeCapacite,
                 txtEnseignantId, txtEtudiantId};
         for (Node n : champs) {
-            n.setDisable(!canEdit);
+            n.setVisible(canEdit);
+            n.setManaged(canEdit);
         }
     }
 
