@@ -19,7 +19,7 @@ public class TestZinoApp extends Application {
         fakeUser.setEmail("zineb@fst-settat.ac.ma");
         // Change to RoleType.ETUDIANT, RoleType.ENSEIGNANT, or RoleType.RESPONSABLE
         Role role = new Role();
-        role.setNom(RoleType.ENSEIGNANT);
+        role.setNom(RoleType.ETUDIANT);
         fakeUser.setRole(role);
 
         SessionManager.getInstance().setUtilisateurConnecte(fakeUser);
