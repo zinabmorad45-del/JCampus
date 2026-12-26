@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
+
+<ScrollPane fitToWidth="true"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="jcompus.controller.EnseignantDashboardController"
+            stylesheets="@../css/styles.css"
+            style="-fx-background-color: transparent; -fx-background: #F6F8FB;">
+
+    <VBox spacing="18" style="-fx-padding: 24;">
+
+        <!-- En-tête -->
+        <HBox alignment="CENTER_LEFT" spacing="12">
+            <VBox spacing="3">
+                <Label fx:id="lblGreeting" text="Bonjour, Pr. Oumaima Ghandour" styleClass="page-title" style="-fx-font-size: 22px;"/>
+                <Label text="Espace Enseignant • Département Informatique • FST Settat" styleClass="page-subtitle"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <HBox spacing="8" alignment="CENTER_LEFT" style="-fx-background-color: white; -fx-border-color: #E2E8F0; -fx-border-radius: 20; -fx-padding: 6 12; -fx-background-radius: 20;">
+                <SVGPath content="M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z" fill="#64748B" scaleX="0.75" scaleY="0.75"/>
+                <Label fx:id="lblDate" text="Samedi 26 décembre 2026" style="-fx-font-size: 12px; -fx-font-weight: 500; -fx-text-fill: #64748B;"/>
+            </HBox>
+        </HBox>
+
+        <!-- 4 Cartes KPI -->
+        <GridPane hgap="16" vgap="16">
+            <!-- KPI 1 : Modules enseignés -->
+            <VBox styleClass="card" spacing="8" GridPane.columnIndex="0" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS">
+                <Label text="COURS &amp; MODULES" style="-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #64748B; -fx-letter-spacing: 0.5px;"/>
+                <HBox alignment="BASELINE_LEFT" spacing="8">
+                    <Label fx:id="lblKpiModules" text="4" style="-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: #0F172A;"/>
+                    <Label text="actifs" style="-fx-font-size: 13px; -fx-text-fill: #64748B;"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label text="Semestre 1" styleClass="status-badge"/>
+                </HBox>
+                <Label text="L2, L3 &amp; Master 1 ILCS" style="-fx-font-size: 12px; -fx-text-fill: #64748B;"/>
+            </VBox>
+
+            <!-- KPI 2 : Étudiants encadrés -->
+            <VBox styleClass="card" spacing="8" GridPane.columnIndex="1" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS">
+                <Label text="ÉTUDIANTS" style="-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #64748B; -fx-letter-spacing: 0.5px;"/>
+                <HBox alignment="BASELINE_LEFT" spacing="8">
+                    <Label fx:id="lblKpiEtudiants" text="142" style="-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: #0F172A;"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label text="Assiduité : 92%" styleClass="status-badge" style="-fx-text-fill: #16A34A; -fx-background-color: #DCFCE7;"/>
+                </HBox>
+                <Label text="Inscrits dans vos groupes de TD/TP" style="-fx-font-size: 12px; -fx-text-fill: #64748B;"/>
+            </VBox>
+
+            <!-- KPI 3 : Évaluations programmées -->
+            <VBox styleClass="card" spacing="8" GridPane.columnIndex="2" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS">
+                <Label text="ÉVALUATIONS" style="-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #64748B; -fx-letter-spacing: 0.5px;"/>
+                <HBox alignment="BASELINE_LEFT" spacing="8">
+                    <Label fx:id="lblKpiEval" text="3" style="-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: #0F172A;"/>
+                    <Label text="planifiées" style="-fx-font-size: 13px; -fx-text-fill: #64748B;"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label text="CC &amp; Projets" styleClass="status-badge"/>
+                </HBox>
+                <Label text="Prochaine : 28/12/2026" style="-fx-font-size: 12px; -fx-text-fill: #64748B;"/>
+            </VBox>
+
+            <!-- KPI 4 : Moyenne générale -->
+            <VBox styleClass="card" spacing="8" GridPane.columnIndex="3" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS">
+                <Label text="MOYENNE GÉNÉRALE" style="-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #64748B; -fx-letter-spacing: 0.5px;"/>
+                <HBox alignment="BASELINE_LEFT" spacing="6">
+                    <Label fx:id="lblKpiMoyenne" text="14,25" style="-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: #0F172A;"/>
+                    <Label text="/ 20" style="-fx-font-size: 14px; -fx-text-fill: #64748B;"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label text="+0,6 pt" styleClass="status-badge" style="-fx-text-fill: #16A34A; -fx-background-color: #DCFCE7;"/>
+                </HBox>
+                <Label text="Sur vos modules de l'année" style="-fx-font-size: 12px; -fx-text-fill: #64748B;"/>
+            </VBox>
+        </GridPane>
+
+        <!-- Grille principale : Séances du jour & Graphique des moyennes -->
+        <HBox spacing="18" alignment="TOP_LEFT">
+            <!-- Séances du jour -->
+            <VBox styleClass="card" spacing="12" HBox.hgrow="ALWAYS" prefWidth="580">
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <VBox spacing="2">
+                        <Label text="Séances de cours aujourd'hui" styleClass="section-title"/>
+                        <Label text="Votre emploi du temps pour la journée" styleClass="page-subtitle"/>
+                    </VBox>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="btnActualiserSeances" text="Actualiser" styleClass="btn-secondary" onAction="#handleActualiser"/>
+                </HBox>
+
+                <TableView fx:id="tblSeancesJour" prefHeight="190">
+                    <columns>
+                        <TableColumn fx:id="colHeure" text="Heure" prefWidth="120"/>
+                        <TableColumn fx:id="colModule" text="Module" prefWidth="180"/>
+                        <TableColumn fx:id="colGroupe" text="Groupe / Type" prefWidth="130"/>
+                        <TableColumn fx:id="colSalle" text="Salle" prefWidth="100"/>
+                    </columns>
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
+                </TableView>
+            </VBox>
+
+            <!-- Graphique : Moyennes par module -->
+            <VBox styleClass="card" spacing="12" HBox.hgrow="ALWAYS" prefWidth="480">
+                <HBox alignment="CENTER_LEFT">
+                    <VBox spacing="2">
+                        <Label text="Moyennes par module" styleClass="section-title"/>
+                        <Label text="Note moyenne sur 20 par promotion" styleClass="page-subtitle"/>
+                    </VBox>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label text="Promo 2026-2027" styleClass="status-badge" style="-fx-text-fill: #154D8C; -fx-background-color: #EAF1FA;"/>
+                </HBox>
+
+                <BarChart fx:id="chartMoyennes" prefHeight="190" legendVisible="false" animated="false">
+                    <xAxis>
+                        <CategoryAxis side="BOTTOM" fx:id="xAxisModules"/>
+                    </xAxis>
+                    <yAxis>
+                        <NumberAxis side="LEFT" lowerBound="0" upperBound="20" tickUnit="5" autoRanging="false"/>
+                    </yAxis>
+                </BarChart>
+            </VBox>
+        </HBox>
+
+        <!-- Soumissions et évaluations récentes -->
+        <VBox styleClass="card" spacing="12">
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <VBox spacing="2">
+                    <Label text="Dernières évaluations créées" styleClass="section-title"/>
+                    <Label text="Suivi de la saisie des notes et de l'état de validation" styleClass="page-subtitle"/>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="Accéder aux notes" styleClass="btn-primary" onAction="#handleNavEval"/>
+            </HBox>
+
+            <TableView fx:id="tblEvalRecentes" prefHeight="150">
+                <columns>
+                    <TableColumn fx:id="colEvalIntitule" text="Évaluation" prefWidth="240"/>
+                    <TableColumn fx:id="colEvalModule" text="Module" prefWidth="200"/>
+                    <TableColumn fx:id="colEvalDate" text="Date" prefWidth="110"/>
+                    <TableColumn fx:id="colEvalCoef" text="Coefficient" prefWidth="90"/>
+                    <TableColumn fx:id="colEvalEtat" text="État" prefWidth="130"/>
+                </columns>
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                </columnResizePolicy>
+            </TableView>
+        </VBox>
+
+    </VBox>
+</ScrollPane>

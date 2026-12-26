@@ -64,8 +64,15 @@ public class MainLayoutController implements Initializable {
     @FXML private Button btnNavModules;
     @FXML private Button btnNavSupports;
 
+    private static MainLayoutController instance;
+
+    public static MainLayoutController getInstance() {
+        return instance;
+    }
+
     @Override
     public void initialize(URL location, ResourceBundle resources) {
+        instance = this;
         ViewManager.setMainContentArea(contentArea);
 
         navButtons = new Button[]{
@@ -120,8 +127,10 @@ public class MainLayoutController implements Initializable {
         boolean isEnseignant = session.isEnseignant();
         boolean isEtudiant = session.isEtudiant();
 
-        // Admin : Tableau de bord + Comptes & Droits
-        setVisibleAndManaged(btnNavDashboard, isAdmin);
+        // Tableau de bord visible pour Admin, Enseignant et Étudiant
+        setVisibleAndManaged(btnNavDashboard, isAdmin || isEnseignant || isEtudiant);
+
+        // Admin : Comptes & Droits
         setVisibleAndManaged(btnNavComptes, isAdmin);
 
         // Modules académiques
@@ -130,19 +139,20 @@ public class MainLayoutController implements Initializable {
         setVisibleAndManaged(btnNavPlanning, accesAcademique);
         setVisibleAndManaged(btnNavEvaluations, accesAcademique);
 
-        // Inscriptions & Formations
+        // Inscriptions, Formations, Modules & Supports
         setVisibleAndManaged(btnNavInscriptions, isEtudiant || isResponsable);
         setVisibleAndManaged(btnNavFormations, isResponsable);
-
-        if (isAdmin) {
-            setActiveButton(btnNavDashboard);
-            if (isAdmin) {
-                handleNavDashboard();
-            }
-        }
-
         setVisibleAndManaged(btnNavModules, isResponsable || isAdmin);
-        setVisibleAndManaged(btnNavSupports, isEnseignant || isEtudiant || isResponsable);
+        setVisibleAndManaged(btnNavSupports, accesAcademique);
+        setVisibleAndManaged(btnNavDashboard, true);
+        setActiveButton(btnNavDashboard);
+        handleNavDashboard();
+
+        // Redirection automatique vers le bon tableau de bord au démarrage
+        if (isAdmin || isEnseignant || isEtudiant) {
+            setActiveButton(btnNavDashboard);
+            handleNavDashboard();
+        }
     }
 
     private void setVisibleAndManaged(Button button, boolean visible) {
@@ -365,11 +375,21 @@ public class MainLayoutController implements Initializable {
 
     @FXML
     private void handleNavDashboard() {
-        loadCenterView("/fxml/AdminDashboardView.fxml", "Tableau de bord", btnNavDashboard);
+        SessionManager session = SessionManager.getInstance();
+
+        if (session.isResponsable()) {
+            loadCenterView("/fxml/ResponsableDashboardView.fxml", "Tableau de bord Responsable", btnNavDashboard);
+        } else if (session.isEnseignant()) {
+            loadCenterView("/fxml/EnseignantDashboardView.fxml", "Tableau de bord Enseignant", btnNavDashboard);
+        } else if (session.isEtudiant()) {
+            loadCenterView("/fxml/EtudiantDashboardView.fxml", "Tableau de bord Étudiant", btnNavDashboard);
+        } else {
+            loadCenterView("/fxml/AdminDashboardView.fxml", "Tableau de bord", btnNavDashboard);
+        }
     }
 
     @FXML
-    private void handleNavAssiduite() {
+    public void handleNavAssiduite() {
         loadCenterView("/fxml/AssiduiteView.fxml", "Assiduité & Absences", btnNavAssiduite);
     }
 
@@ -389,12 +409,12 @@ public class MainLayoutController implements Initializable {
     }
 
     @FXML
-    private void handleNavFormations() {
+    public void handleNavFormations() {
         loadCenterView("/fxml/FormationView.fxml", "Formations & Modules", btnNavFormations);
     }
 
     @FXML
-    private void handleNavEvaluations() {
+    public void handleNavEvaluations() {
         loadCenterView("/fxml/EvaluationsView.fxml", "Évaluations & Notes", btnNavEvaluations);
     }
 
