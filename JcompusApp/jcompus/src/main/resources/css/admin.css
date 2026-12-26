@@ -1,0 +1,462 @@
+/* =========================================================
+   JCOMPUS — Thème Espace Administrateur (admin.css)
+   Bleu principal : #154D8C (palette éclaircie d'un cran)
+   ========================================================= */
+
+.root {
+    -fx-font-family: "Segoe UI", "Inter", system-ui, sans-serif;
+    -fx-background-color: #F6F9FC;
+}
+
+/* ==================== SIDEBAR (Bleu nuit éclairci) ==================== */
+.sidebar {
+    -fx-background-color: #132B47;
+    -fx-padding: 18 14 16 14;
+}
+
+.brand-title {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #FFFFFF;
+}
+
+.brand-subtitle {
+    -fx-font-size: 11px;
+    -fx-text-fill: #A3B8D3;
+}
+
+.sidebar-separator .line {
+    -fx-border-color: rgba(255, 255, 255, 0.12);
+    -fx-border-width: 1 0 0 0;
+}
+
+.sidebar-toggle-btn {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+    -fx-padding: 6 8;
+}
+.sidebar-toggle-btn:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.12);
+}
+.sidebar-toggle-icon {
+    -fx-fill: #DCE6F2;
+}
+
+.nav-section-label {
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #84A0C4;
+    -fx-padding: 10 10 4 10;
+}
+
+.sidebar-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: #D4E1F0;
+    -fx-font-size: 13px;
+    -fx-font-weight: normal;
+    -fx-padding: 10 12 10 12;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+    -fx-graphic-text-gap: 10;
+}
+.sidebar-btn .sidebar-icon {
+    -fx-fill: #A3B8D3;
+}
+.sidebar-btn:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.10);
+    -fx-text-fill: #FFFFFF;
+}
+.sidebar-btn:hover .sidebar-icon {
+    -fx-fill: #FFFFFF;
+}
+.sidebar-btn.active,
+.sidebar-btn:focused {
+    -fx-background-color: #154D8C;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+}
+.sidebar-btn.active .sidebar-icon,
+.sidebar-btn:focused .sidebar-icon {
+    -fx-fill: #FFFFFF;
+}
+
+.sidebar-footer {
+    -fx-font-size: 10.5px;
+    -fx-text-fill: #84A0C4;
+    -fx-padding: 8 6 2 6;
+
+}
+
+/* ==================== TOPBAR (Blanche) ==================== */
+.topbar {
+    -fx-background-color: #FFFFFF;
+    -fx-padding: 14 28 14 28;
+    -fx-border-color: #E8EEF5;
+    -fx-border-width: 0 0 1 0;
+}
+
+.topbar-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #132B47;
+}
+
+.topbar-subtitle {
+    -fx-font-size: 12px;
+    -fx-text-fill: #708096;
+}
+
+.icon-btn {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E5ECF3;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 7 9;
+    -fx-cursor: hand;
+}
+.icon-btn:hover {
+    -fx-background-color: #F4F7FB;
+}
+
+.notif-badge {
+    -fx-background-color: #E53E3E;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 9px;
+    -fx-font-weight: bold;
+    -fx-padding: 1 5;
+    -fx-background-radius: 10;
+}
+
+.avatar-btn {
+    -fx-background-color: #154D8C;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 0;
+    -fx-alignment: center;
+    -fx-content-display: text-only;
+    -fx-min-width: 38;
+    -fx-min-height: 38;
+    -fx-max-width: 38;
+    -fx-max-height: 38;
+    -fx-background-radius: 19;
+    -fx-border-color: #E0BD52;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 19;
+    -fx-cursor: hand;
+}
+.avatar-btn:hover {
+    -fx-background-color: #1D63B0;
+}
+
+/* ==================== BADGE DATE (Topbar) ==================== */
+.date-pill {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E5ECF3;
+    -fx-border-width: 1;
+    -fx-border-radius: 20;
+    -fx-background-radius: 20;
+    -fx-padding: 6 14 6 12;
+}
+
+.date-pill-text {
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #3F5168;
+}
+
+/* ==================== TYPOGRAPHIE & PAGES ==================== */
+.page-bg {
+    -fx-background-color: #F6F9FC;
+    -fx-background: #F6F9FC;
+    -fx-border-color: transparent;
+}
+
+.page-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #132B47;
+}
+
+.page-subtitle {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: #708096;
+}
+
+.section-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #132B47;
+}
+
+.field-label {
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #3F5168;
+}
+
+/* ==================== CARTES KPI (Bordure top colorée éclaircie) ==================== */
+.kpi-card {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-border-width: 4 1 1 1;
+    -fx-padding: 18 20 18 20;
+    -fx-effect: dropshadow(gaussian, rgba(19, 43, 71, 0.05), 12, 0, 0, 3);
+}
+
+.kpi-card-navy {
+    -fx-border-color: #154D8C #E8EEF5 #E8EEF5 #E8EEF5;
+}
+.kpi-card-green {
+    -fx-border-color: #13795B #E8EEF5 #E8EEF5 #E8EEF5;
+}
+.kpi-card-red {
+    -fx-border-color: #A61C47 #E8EEF5 #E8EEF5 #E8EEF5;
+}
+.kpi-card-gold {
+    -fx-border-color: #D97706 #E8EEF5 #E8EEF5 #E8EEF5;
+}
+
+.kpi-label {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #708096;
+}
+
+.kpi-value {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #132B47;
+}
+.kpi-value-primary { -fx-text-fill: #154D8C; }
+.kpi-value-success { -fx-text-fill: #13795B; }
+.kpi-value-danger  { -fx-text-fill: #A61C47; }
+.kpi-value-gold    { -fx-text-fill: #D97706; }
+
+.kpi-sub {
+    -fx-font-size: 11px;
+    -fx-text-fill: #94A3B8;
+}
+
+.kpi-icon-box {
+    -fx-min-width: 34;
+    -fx-min-height: 34;
+    -fx-max-width: 34;
+    -fx-max-height: 34;
+    -fx-background-radius: 8;
+    -fx-alignment: center;
+}
+.kpi-icon-navy  { -fx-background-color: #ECF3FA; }
+.kpi-icon-green { -fx-background-color: #E8F7F2; }
+.kpi-icon-red   { -fx-background-color: #FCEEF2; }
+.kpi-icon-gold  { -fx-background-color: #FEF7DC; }
+
+/* ==================== CARTES BLANCHES STANDARDS ==================== */
+.card {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 12;
+    -fx-border-color: #E8EEF5;
+    -fx-border-width: 1;
+    -fx-border-radius: 12;
+    -fx-padding: 20 22 20 22;
+    -fx-effect: dropshadow(gaussian, rgba(19, 43, 71, 0.05), 12, 0, 0, 3);
+}
+
+/* ==================== BARRES DE PROGRESSION ==================== */
+.progress-bar {
+    -fx-pref-height: 9;
+}
+.progress-bar .track {
+    -fx-background-color: #EFF4F9;
+    -fx-background-radius: 6;
+    -fx-background-insets: 0;
+}
+.progress-bar .bar {
+    -fx-background-color: #154D8C;
+    -fx-background-radius: 6;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+/* ==================== BOUTONS ==================== */
+.quick-action-btn {
+    -fx-background-color: #154D8C;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 12 18;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+    -fx-graphic-text-gap: 10;
+}
+.quick-action-btn:hover {
+    -fx-background-color: #103D70;
+}
+
+.btn-primary {
+    -fx-background-color: #154D8C;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 8 16;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+.btn-primary:hover {
+    -fx-background-color: #103D70;
+}
+
+.btn-secondary {
+    -fx-background-color: #FFFFFF;
+    -fx-text-fill: #27374D;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-border-color: #D2DCE8;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 7 14;
+    -fx-cursor: hand;
+}
+.btn-secondary:hover {
+    -fx-background-color: #F4F7FB;
+}
+
+.btn-success {
+    -fx-background-color: #13795B;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 8 14;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+.btn-success:hover {
+    -fx-background-color: #0E6148;
+}
+
+.btn-danger {
+    -fx-background-color: #A61C47;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 8 14;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+.btn-danger:hover {
+    -fx-background-color: #881539;
+}
+
+.status-badge {
+    -fx-background-color: #ECF3FA;
+    -fx-text-fill: #154D8C;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 5 12;
+    -fx-background-radius: 12;
+}
+
+/* ==================== ONGLETS (TabPane) ==================== */
+.tab-pane .tab-header-area .tab-header-background {
+    -fx-background-color: transparent;
+}
+.tab-pane .tab {
+    -fx-background-color: #ECF3FA;
+    -fx-background-radius: 8 8 0 0;
+    -fx-padding: 8 18;
+    -fx-cursor: hand;
+}
+.tab-pane .tab:selected {
+    -fx-background-color: #154D8C;
+}
+.tab-pane .tab .tab-label {
+    -fx-text-fill: #3F5168;
+    -fx-font-weight: bold;
+    -fx-font-size: 12.5px;
+}
+.tab-pane .tab:selected .tab-label {
+    -fx-text-fill: #FFFFFF;
+}
+
+/* ==================== TABLEAU (TableView) ==================== */
+.table-view {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E8EEF5;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+}
+.table-view .column-header-background {
+    -fx-background-color: #F6F9FC;
+    -fx-background-radius: 8 8 0 0;
+}
+.table-view .column-header {
+    -fx-background-color: transparent;
+    -fx-padding: 10 8;
+}
+.table-view .column-header .label {
+    -fx-text-fill: #516278;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+.table-row-cell:odd {
+    -fx-background-color: #FBFCFE;
+}
+.table-row-cell:selected {
+    -fx-background-color: #ECF3FA;
+    -fx-text-fill: #132B47;
+}
+
+/* ==================== CHAMPS & COMBOBOX ==================== */
+.text-field, .password-field, .combo-box {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #D2DCE8;
+    -fx-border-radius: 7;
+    -fx-background-radius: 7;
+    -fx-padding: 6 10;
+    -fx-font-size: 12.5px;
+}
+.text-field:focused, .password-field:focused, .combo-box:focused {
+    -fx-border-color: #154D8C;
+}
+.list-view {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E8EEF5;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+}
+
+/* ==================== POPUPS (Notifications & Profil) ==================== */
+.popover-card {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 12;
+    -fx-border-color: #E5ECF3;
+    -fx-border-width: 1;
+    -fx-border-radius: 12;
+    -fx-padding: 14 16 14 16;
+    -fx-effect: dropshadow(gaussian, rgba(19, 43, 71, 0.14), 20, 0, 0, 6);
+}
+
+.popover-card .separator .line {
+    -fx-border-color: #E8EEF5;
+    -fx-border-width: 1 0 0 0;
+}
+
+.btn-danger-ghost {
+    -fx-background-color: #FEF5F5;
+    -fx-text-fill: #C53030;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 8 14;
+    -fx-background-radius: 8;
+    -fx-border-color: #FED7D7;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-cursor: hand;
+}
+.btn-danger-ghost:hover {
+    -fx-background-color: #E53E3E;
+    -fx-text-fill: #FFFFFF;
+    -fx-border-color: #E53E3E;
+}

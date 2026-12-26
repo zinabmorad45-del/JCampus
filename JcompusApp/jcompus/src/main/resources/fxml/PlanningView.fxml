@@ -22,30 +22,30 @@
         <VBox fx:id="cardCalendrier" spacing="12" styleClass="card">
             <Label text="Calendrier Universitaire" styleClass="section-title"/>
 
-            <HBox spacing="12" alignment="CENTER_LEFT">
+            <HBox spacing="12" alignment="BOTTOM_LEFT">
                 <VBox spacing="4">
                     <Label text="ID" styleClass="field-label"/>
-                    <TextField fx:id="txtCalendrierId" promptText="Auto" prefWidth="70" disable="true"/>
+                    <TextField fx:id="txtCalendrierId" promptText="Auto" prefWidth="70" prefHeight="36" minHeight="36" disable="true"/>
                 </VBox>
 
                 <VBox spacing="4">
                     <Label text="Année universitaire" styleClass="field-label"/>
-                    <TextField fx:id="txtAnneeUniversitaire" promptText="Ex: 2026/2027" prefWidth="140"/>
+                    <TextField fx:id="txtAnneeUniversitaire" promptText="Ex: 2026/2027" prefWidth="140" prefHeight="36" minHeight="36"/>
                 </VBox>
 
                 <VBox spacing="4">
                     <Label text="Début inscriptions" styleClass="field-label"/>
-                    <DatePicker fx:id="dpDebutInscriptions" prefWidth="145"/>
+                    <DatePicker fx:id="dpDebutInscriptions" prefWidth="145" prefHeight="36" minHeight="36"/>
                 </VBox>
 
                 <VBox spacing="4">
                     <Label text="Fin inscriptions" styleClass="field-label"/>
-                    <DatePicker fx:id="dpFinInscriptions" prefWidth="145"/>
+                    <DatePicker fx:id="dpFinInscriptions" prefWidth="145" prefHeight="36" minHeight="36"/>
                 </VBox>
 
                 <VBox spacing="4">
                     <Label text="Limite dépôt notes" styleClass="field-label"/>
-                    <DatePicker fx:id="dpDateLimiteDepotNotes" prefWidth="145"/>
+                    <DatePicker fx:id="dpDateLimiteDepotNotes" prefWidth="145" prefHeight="36" minHeight="36"/>
                 </VBox>
             </HBox>
 
@@ -68,45 +68,43 @@
 
             <!-- Création de salle (Responsable uniquement) -->
             <VBox fx:id="boxCreationSalle" spacing="10">
-                <HBox spacing="12" alignment="CENTER_LEFT">
+                <HBox spacing="12" alignment="BOTTOM_LEFT">
                     <VBox spacing="4">
                         <Label text="Code salle" styleClass="field-label"/>
-                        <TextField fx:id="txtCodeSalle" promptText="Ex: Amphi A / B12" prefWidth="160"/>
+                        <TextField fx:id="txtCodeSalle" promptText="Ex: Amphi A / B12" prefWidth="160" prefHeight="36" minHeight="36"/>
                     </VBox>
                     <VBox spacing="4">
                         <Label text="Capacité" styleClass="field-label"/>
-                        <TextField fx:id="txtCapaciteSalle" promptText="Ex: 60" prefWidth="100"/>
+                        <TextField fx:id="txtCapaciteSalle" promptText="Ex: 60" prefWidth="100" prefHeight="36" minHeight="36"/>
                     </VBox>
-                    <HBox alignment="BOTTOM_LEFT" style="-fx-padding: 18 0 0 0;">
-                        <Button fx:id="btnCreerSalle" text="+ Créer salle"
-                                onAction="#handleCreerSalle" styleClass="btn-primary"/>
-                    </HBox>
+                    <Button fx:id="btnCreerSalle" text="+ Créer salle"
+                            onAction="#handleCreerSalle" styleClass="btn-primary"
+                            prefHeight="36" minHeight="36"/>
                 </HBox>
                 <Separator/>
             </VBox>
 
             <!-- Recherche salles disponibles (tous les rôles académiques) -->
-            <HBox spacing="12" alignment="CENTER_LEFT">
+            <HBox spacing="12" alignment="BOTTOM_LEFT">
                 <VBox spacing="4">
                     <Label text="Date" styleClass="field-label"/>
-                    <DatePicker fx:id="dpDateDispo" prefWidth="140"/>
+                    <DatePicker fx:id="dpDateDispo" prefWidth="150" prefHeight="36" minHeight="36"/>
                 </VBox>
                 <VBox spacing="4">
                     <Label text="Heure début" styleClass="field-label"/>
-                    <TextField fx:id="txtHeureDebutDispo" promptText="08:30" prefWidth="95"/>
+                    <TextField fx:id="txtHeureDebutDispo" promptText="08:30" prefWidth="100" prefHeight="36" minHeight="36"/>
                 </VBox>
                 <VBox spacing="4">
                     <Label text="Heure fin" styleClass="field-label"/>
-                    <TextField fx:id="txtHeureFinDispo" promptText="10:30" prefWidth="95"/>
+                    <TextField fx:id="txtHeureFinDispo" promptText="10:30" prefWidth="100" prefHeight="36" minHeight="36"/>
                 </VBox>
                 <VBox spacing="4">
                     <Label text="Capacité min" styleClass="field-label"/>
-                    <TextField fx:id="txtCapaciteMinDispo" promptText="Ex: 30" prefWidth="100"/>
+                    <TextField fx:id="txtCapaciteMinDispo" promptText="Ex: 30" prefWidth="105" prefHeight="36" minHeight="36"/>
                 </VBox>
-                <HBox alignment="BOTTOM_LEFT" style="-fx-padding: 18 0 0 0;">
-                    <Button fx:id="btnChercherSallesDispo" text="Chercher disponibles"
-                            onAction="#handleChercherSallesDispo" styleClass="btn-secondary"/>
-                </HBox>
+                <Button fx:id="btnChercherSallesDispo" text="Chercher disponibles"
+                        onAction="#handleChercherSallesDispo" styleClass="btn-secondary"
+                        prefHeight="36" minHeight="36"/>
             </HBox>
 
             <TableView fx:id="tblSalles" prefHeight="150">

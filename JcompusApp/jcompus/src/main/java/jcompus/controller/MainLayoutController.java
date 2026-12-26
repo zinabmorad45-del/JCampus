@@ -142,7 +142,7 @@ public class MainLayoutController implements Initializable {
         // Inscriptions, Formations, Modules & Supports
         setVisibleAndManaged(btnNavInscriptions, isEtudiant || isResponsable);
         setVisibleAndManaged(btnNavFormations, isResponsable);
-        setVisibleAndManaged(btnNavModules, isResponsable || isAdmin);
+        setVisibleAndManaged(btnNavModules, isResponsable );
         setVisibleAndManaged(btnNavSupports, accesAcademique);
         setVisibleAndManaged(btnNavDashboard, true);
         setActiveButton(btnNavDashboard);
@@ -206,7 +206,15 @@ public class MainLayoutController implements Initializable {
         profilePopup.setAutoHide(true);
 
         VBox card = new VBox(10);
-        card.getStyleClass().add("popover-card");
+        card.setStyle(
+                "-fx-background-color: #FFFFFF;" +
+                        "-fx-background-radius: 12;" +
+                        "-fx-border-color: #E2E8F0;" +
+                        "-fx-border-width: 1;" +
+                        "-fx-border-radius: 12;" +
+                        "-fx-padding: 14 16 14 16;" +
+                        "-fx-effect: dropshadow(gaussian, rgba(15, 33, 55, 0.18), 20, 0, 0, 6);"
+        );
         card.setPrefWidth(220);
 
         SessionManager session = SessionManager.getInstance();
@@ -222,12 +230,30 @@ public class MainLayoutController implements Initializable {
         lblNom.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #0F172A;");
 
         Label lblRole = new Label(role != null ? role.name() : "INCONNU");
-        lblRole.getStyleClass().add("status-badge");
+        lblRole.setStyle(
+                "-fx-background-color: #EAF0F7;" +
+                        "-fx-text-fill: #1B3E6B;" +
+                        "-fx-font-size: 11px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-padding: 4 10;" +
+                        "-fx-background-radius: 10;"
+        );
 
         Button btnLogout = new Button("Déconnexion");
         btnLogout.setMaxWidth(Double.MAX_VALUE);
         btnLogout.setAlignment(Pos.CENTER_LEFT);
-        btnLogout.getStyleClass().add("btn-danger-ghost");
+        btnLogout.setStyle(
+                "-fx-background-color: #FEF2F2;" +
+                        "-fx-text-fill: #B91C1C;" +
+                        "-fx-font-size: 12.5px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-padding: 8 14;" +
+                        "-fx-background-radius: 8;" +
+                        "-fx-border-color: #FECACA;" +
+                        "-fx-border-width: 1;" +
+                        "-fx-border-radius: 8;" +
+                        "-fx-cursor: hand;"
+        );
         btnLogout.setOnAction(e -> {
             profilePopup.hide();
             handleDeconnexion();
@@ -254,7 +280,16 @@ public class MainLayoutController implements Initializable {
         notificationsPopup.setAutoHide(true);
 
         VBox card = new VBox(10);
-        card.getStyleClass().add("popover-card");
+
+        card.setStyle(
+                "-fx-background-color: #FFFFFF;" +
+                        "-fx-background-radius: 12;" +
+                        "-fx-border-color: #E2E8F0;" +
+                        "-fx-border-width: 1;" +
+                        "-fx-border-radius: 12;" +
+                        "-fx-padding: 14 16 14 16;" +
+                        "-fx-effect: dropshadow(gaussian, rgba(15, 33, 55, 0.18), 20, 0, 0, 6);"
+        );
         card.setPrefWidth(310);
 
         // En-tête de la popup

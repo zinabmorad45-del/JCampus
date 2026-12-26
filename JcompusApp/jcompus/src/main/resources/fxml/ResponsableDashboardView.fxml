@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
-<?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.SVGPath?>
 
@@ -16,85 +17,117 @@
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="jcompus.controller.ResponsableDashboardController"
             stylesheets="@../css/styles.css"
-            style="-fx-background-color: transparent; -fx-background: #F6F8FB;">
+            styleClass="page-bg">
 
-    <VBox spacing="18" style="-fx-padding: 24;">
+    <VBox spacing="20" styleClass="page-bg">
+        <!-- Champs masqués requis par ResponsableDashboardController (l'en-tête est déjà dans MainLayout) -->
+        <Label fx:id="lblGreeting" visible="false" managed="false"/>
+        <Label fx:id="lblDate" visible="false" managed="false"/>
+        <padding>
+            <Insets top="24" right="28" bottom="28" left="28"/>
+        </padding>
 
-        <!-- En-tête -->
-        <HBox alignment="CENTER_LEFT" spacing="12">
-            <VBox spacing="3">
-                <Label fx:id="lblGreeting" text="Bonjour, Responsable" styleClass="page-title" style="-fx-font-size: 22px;"/>
-                <Label text="Espace Responsable • Pilotage pédagogique • FST Settat" styleClass="page-subtitle"/>
-            </VBox>
-            <Region HBox.hgrow="ALWAYS"/>
-            <Button text="Actualiser" styleClass="btn-secondary" onAction="#handleActualiser"/>
-            <HBox spacing="8" alignment="CENTER_LEFT" style="-fx-background-color: white; -fx-border-color: #E2E8F0; -fx-border-radius: 20; -fx-padding: 6 12; -fx-background-radius: 20;">
-                <SVGPath content="M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z" fill="#64748B" scaleX="0.75" scaleY="0.75"/>
-                <Label fx:id="lblDate" text="Samedi 26 décembre 2026" style="-fx-font-size: 12px; -fx-font-weight: 500; -fx-text-fill: #64748B;"/>
-            </HBox>
-        </HBox>
+        <!-- Ligne de 4 cartes KPI (commence directement en haut comme la maquette) -->
+        <HBox spacing="18">
 
-        <!-- 4 Cartes KPI -->
-        <GridPane hgap="16" vgap="16">
             <!-- KPI 1 : Formations actives -->
-            <VBox styleClass="card" spacing="8" GridPane.columnIndex="0" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS">
-                <Label text="FORMATIONS ACTIVES" style="-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #64748B;"/>
-                <HBox alignment="BASELINE_LEFT" spacing="8">
-                    <Label fx:id="lblKpiFormations" text="0" style="-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: #0F172A;"/>
+            <VBox styleClass="kpi-card, kpi-card-navy" spacing="10" HBox.hgrow="ALWAYS">
+                <HBox alignment="CENTER_LEFT">
+                    <Label text="FORMATIONS ACTIVES" styleClass="kpi-label"/>
                     <Region HBox.hgrow="ALWAYS"/>
-                    <Label text="Filières" styleClass="status-badge" style="-fx-text-fill: #154D8C; -fx-background-color: #EAF1FA;"/>
+                    <StackPane styleClass="kpi-icon-box, kpi-icon-navy">
+                        <SVGPath fill="#154D8C" scaleX="0.72" scaleY="0.72"
+                                 content="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"/>
+                    </StackPane>
                 </HBox>
-                <Label text="Structure pédagogique active" style="-fx-font-size: 12px; -fx-text-fill: #64748B;"/>
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <Label fx:id="lblKpiFormations" text="0" styleClass="kpi-value, kpi-value-primary"/>
+                    <Label text="Filières" styleClass="status-badge"/>
+                </HBox>
+                <Label text="Structure pédagogique active" styleClass="kpi-sub"/>
             </VBox>
 
-            <!-- KPI 2 : Salles enregistrées -->
-            <VBox styleClass="card" spacing="8" GridPane.columnIndex="1" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS">
-                <Label text="SALLES &amp; AMPHIS" style="-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #64748B;"/>
-                <HBox alignment="BASELINE_LEFT" spacing="8">
-                    <Label fx:id="lblKpiSalles" text="0" style="-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: #0F172A;"/>
+            <!-- KPI 2 : Salles & Amphis -->
+            <VBox styleClass="kpi-card, kpi-card-green" spacing="10" HBox.hgrow="ALWAYS">
+                <HBox alignment="CENTER_LEFT">
+                    <Label text="SALLES &amp; AMPHIS" styleClass="kpi-label"/>
                     <Region HBox.hgrow="ALWAYS"/>
-                    <Label text="Planifiées" styleClass="status-badge" style="-fx-text-fill: #16A34A; -fx-background-color: #DCFCE7;"/>
+                    <StackPane styleClass="kpi-icon-box, kpi-icon-green">
+                        <SVGPath fill="#13795B" scaleX="0.72" scaleY="0.72"
+                                 content="M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z"/>
+                    </StackPane>
                 </HBox>
-                <Label text="Disponibles pour l'emploi du temps" style="-fx-font-size: 12px; -fx-text-fill: #64748B;"/>
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <Label fx:id="lblKpiSalles" text="0" styleClass="kpi-value, kpi-value-success"/>
+                    <Label text="Planifiées" styleClass="status-badge"
+                           style="-fx-text-fill: #13795B; -fx-background-color: #E8F7F2;"/>
+                </HBox>
+                <Label text="Disponibles pour l'emploi du temps" styleClass="kpi-sub"/>
             </VBox>
 
             <!-- KPI 3 : Justificatifs en attente -->
-            <VBox styleClass="card" spacing="8" GridPane.columnIndex="2" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS">
-                <Label text="JUSTIFICATIFS EN ATTENTE" style="-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #64748B;"/>
-                <HBox alignment="BASELINE_LEFT" spacing="8">
-                    <Label fx:id="lblKpiJustificatifs" text="0" style="-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: #0F172A;"/>
+            <VBox styleClass="kpi-card, kpi-card-gold" spacing="10" HBox.hgrow="ALWAYS">
+                <HBox alignment="CENTER_LEFT">
+                    <Label text="JUSTIFICATIFS EN ATTENTE" styleClass="kpi-label"/>
                     <Region HBox.hgrow="ALWAYS"/>
-                    <Label fx:id="lblBadgeJustif" text="À traiter" styleClass="status-badge" style="-fx-text-fill: #D97706; -fx-background-color: #FEF3C7;"/>
+                    <StackPane styleClass="kpi-icon-box, kpi-icon-gold">
+                        <SVGPath fill="#D97706" scaleX="0.72" scaleY="0.72"
+                                 content="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+                    </StackPane>
                 </HBox>
-                <Label text="Absences à valider ou refuser" style="-fx-font-size: 12px; -fx-text-fill: #64748B;"/>
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <Label fx:id="lblKpiJustificatifs" text="0" styleClass="kpi-value, kpi-value-gold"/>
+                    <Label fx:id="lblBadgeJustif" text="À traiter" styleClass="status-badge"
+                           style="-fx-text-fill: #D97706; -fx-background-color: #FEF7DC;"/>
+                </HBox>
+                <Label text="Absences à valider ou refuser" styleClass="kpi-sub"/>
             </VBox>
 
             <!-- KPI 4 : Réclamations en attente -->
-            <VBox styleClass="card" spacing="8" GridPane.columnIndex="3" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS">
-                <Label text="RÉCLAMATIONS EN ATTENTE" style="-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #64748B;"/>
-                <HBox alignment="BASELINE_LEFT" spacing="8">
-                    <Label fx:id="lblKpiReclamations" text="0" style="-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: #0F172A;"/>
+            <VBox styleClass="kpi-card, kpi-card-red" spacing="10" HBox.hgrow="ALWAYS">
+                <HBox alignment="CENTER_LEFT">
+                    <Label text="RÉCLAMATIONS EN ATTENTE" styleClass="kpi-label"/>
                     <Region HBox.hgrow="ALWAYS"/>
-                    <Label fx:id="lblBadgeRecl" text="Prioritaire" styleClass="status-badge" style="-fx-text-fill: #DC2626; -fx-background-color: #FEE2E2;"/>
+                    <StackPane styleClass="kpi-icon-box, kpi-icon-red">
+                        <SVGPath fill="#A61C47" scaleX="0.72" scaleY="0.72"
+                                 content="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                    </StackPane>
                 </HBox>
-                <Label text="Contestations de notes ouvertes" style="-fx-font-size: 12px; -fx-text-fill: #64748B;"/>
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <Label fx:id="lblKpiReclamations" text="0" styleClass="kpi-value, kpi-value-danger"/>
+                    <Label fx:id="lblBadgeRecl" text="Prioritaire" styleClass="status-badge"
+                           style="-fx-text-fill: #A61C47; -fx-background-color: #FCEEF2;"/>
+                </HBox>
+                <Label text="Contestations de notes ouvertes" styleClass="kpi-sub"/>
             </VBox>
-        </GridPane>
+
+        </HBox>
 
         <!-- Grille principale : Justificatifs + Réclamations -->
         <HBox spacing="18" alignment="TOP_LEFT">
+
             <!-- Justificatifs en attente -->
-            <VBox styleClass="card" spacing="12" HBox.hgrow="ALWAYS" prefWidth="520">
+            <VBox styleClass="card" spacing="14" HBox.hgrow="ALWAYS" prefWidth="520">
                 <HBox alignment="CENTER_LEFT" spacing="10">
                     <VBox spacing="2">
                         <Label text="Justificatifs en attente" styleClass="section-title"/>
                         <Label text="Derniers dépôts étudiants à vérifier" styleClass="page-subtitle"/>
                     </VBox>
                     <Region HBox.hgrow="ALWAYS"/>
-                    <Button text="Ouvrir Assiduité" styleClass="btn-secondary" onAction="#handleInfoAssiduite"/>
+                    <Button text="Ouvrir Assiduité" styleClass="btn-primary" onAction="#handleInfoAssiduite"/>
                 </HBox>
 
-                <TableView fx:id="tblJustificatifs" prefHeight="190">
+                <TableView fx:id="tblJustificatifs" prefHeight="210">
+                    <placeholder>
+                        <VBox alignment="CENTER" spacing="6" style="-fx-padding: 20;">
+                            <StackPane styleClass="kpi-icon-box, kpi-icon-green">
+                                <SVGPath fill="#13795B" scaleX="0.72" scaleY="0.72"
+                                         content="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+                            </StackPane>
+                            <Label text="Aucun justificatif en attente" styleClass="field-label"/>
+                            <Label text="Tous les dossiers ont été traités" styleClass="kpi-sub"/>
+                        </VBox>
+                    </placeholder>
                     <columns>
                         <TableColumn fx:id="colJustifId" text="ID" prefWidth="60"/>
                         <TableColumn fx:id="colJustifAbsence" text="ID Absence" prefWidth="100"/>
@@ -107,8 +140,8 @@
                 </TableView>
             </VBox>
 
-            <!-- Réclamations en attente -->
-            <VBox styleClass="card" spacing="12" HBox.hgrow="ALWAYS" prefWidth="520">
+            <!-- Réclamations de notes -->
+            <VBox styleClass="card" spacing="14" HBox.hgrow="ALWAYS" prefWidth="520">
                 <HBox alignment="CENTER_LEFT" spacing="10">
                     <VBox spacing="2">
                         <Label text="Réclamations de notes" styleClass="section-title"/>
@@ -118,7 +151,17 @@
                     <Button text="Ouvrir Évaluations" styleClass="btn-primary" onAction="#handleInfoEvaluations"/>
                 </HBox>
 
-                <TableView fx:id="tblReclamations" prefHeight="190">
+                <TableView fx:id="tblReclamations" prefHeight="210">
+                    <placeholder>
+                        <VBox alignment="CENTER" spacing="6" style="-fx-padding: 20;">
+                            <StackPane styleClass="kpi-icon-box, kpi-icon-gold">
+                                <SVGPath fill="#D97706" scaleX="0.72" scaleY="0.72"
+                                         content="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                            </StackPane>
+                            <Label text="Aucune réclamation en attente" styleClass="field-label"/>
+                            <Label text="Aucune demande en cours" styleClass="kpi-sub"/>
+                        </VBox>
+                    </placeholder>
                     <columns>
                         <TableColumn fx:id="colRecId" text="ID" prefWidth="60"/>
                         <TableColumn fx:id="colRecNote" text="ID Note" prefWidth="80"/>
@@ -130,10 +173,11 @@
                     </columnResizePolicy>
                 </TableView>
             </VBox>
+
         </HBox>
 
         <!-- Aperçu des formations -->
-        <VBox styleClass="card" spacing="12">
+        <VBox styleClass="card" spacing="14">
             <HBox alignment="CENTER_LEFT" spacing="10">
                 <VBox spacing="2">
                     <Label text="Formations du département" styleClass="section-title"/>
@@ -143,7 +187,7 @@
                 <Button text="Gérer les formations" styleClass="btn-secondary" onAction="#handleInfoFormations"/>
             </HBox>
 
-            <TableView fx:id="tblFormations" prefHeight="160">
+            <TableView fx:id="tblFormations" prefHeight="180">
                 <columns>
                     <TableColumn fx:id="colFormCode" text="Code" prefWidth="120"/>
                     <TableColumn fx:id="colFormIntitule" text="Intitulé" prefWidth="320"/>

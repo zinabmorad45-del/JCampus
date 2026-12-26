@@ -12,6 +12,7 @@
 -->
 <ScrollPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="jcompus.controller.ModuleController"
+            stylesheets="@../css/styles.css"
             fitToWidth="true" styleClass="edge-to-edge">
     <content>
         <VBox spacing="16">
