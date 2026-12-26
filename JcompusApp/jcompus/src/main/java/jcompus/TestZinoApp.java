@@ -12,6 +12,7 @@ public class TestZinoApp extends Application {
 
     @Override
     public void start(Stage primaryStage) {
+        /*
         Utilisateur fakeUser = new Utilisateur(){};
         fakeUser.setId(1L);
         fakeUser.setNom("Morad");
@@ -31,6 +32,6 @@ public class TestZinoApp extends Application {
     }
 
     public static void main(String[] args) {
-        launch(args);
+        launch(args);*/
     }
 }

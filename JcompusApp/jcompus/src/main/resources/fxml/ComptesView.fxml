@@ -16,21 +16,22 @@
 <?import javafx.scene.layout.VBox?>
 
 <!--
-    Écran « Comptes & Droits » (Administrateur) - Partie de Amal (membre 1).
+    Écran « Comptes & Droits » (Administrateur)
     Contrôleur : ComptesController (service utilisé : UtilisateurService).
-    Chaque fx:id de ce fichier correspond à un champ @FXML du contrôleur, et chaque
-    onAction à une méthode @FXML : toute modification de nom doit être faite des deux côtés.
 -->
-<VBox spacing="12" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<VBox spacing="14" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="jcompus.controller.ComptesController"
-      stylesheets="@../css/styles.css">
+      stylesheets="@../css/styles.css"
+      style="-fx-background-color: #F6F8FB;">
     <padding>
-        <Insets top="20" right="24" bottom="20" left="24"/>
+        <Insets top="24" right="28" bottom="24" left="28"/>
     </padding>
 
     <!-- En-tête de la page -->
-    <Label text="Comptes &amp; Droits" styleClass="page-title"/>
-    <Label text="Gérez les comptes utilisateurs, les rôles et leurs permissions." styleClass="page-subtitle"/>
+    <VBox spacing="2">
+        <Label text="Comptes &amp; Droits" styleClass="page-title"/>
+        <Label text="Gérez les comptes utilisateurs, les rôles et leurs permissions." styleClass="page-subtitle"/>
+    </VBox>
 
     <TabPane VBox.vgrow="ALWAYS" tabClosingPolicy="UNAVAILABLE">
         <tabs>
@@ -38,61 +39,68 @@
             <!-- ===================== Onglet Utilisateurs ===================== -->
             <Tab text="Utilisateurs">
                 <content>
-                    <VBox spacing="12">
+                    <VBox spacing="14">
                         <padding>
-                            <Insets top="14" right="4" bottom="4" left="4"/>
+                            <Insets top="14" right="2" bottom="4" left="2"/>
                         </padding>
 
-                        <!-- Filtre par rôle : cmbFiltreRole -> #handleFiltrer, btnActualiser -> #handleActualiser (retire le filtre) -->
-                        <HBox alignment="CENTER_LEFT" spacing="10">
-                            <Label text="Rôle :"/>
-                            <ComboBox fx:id="cmbFiltreRole" promptText="Tous les rôles" prefWidth="200"
-                                      onAction="#handleFiltrer"/>
-                            <Button fx:id="btnActualiser" text="Tout afficher" styleClass="btn-secondary"
-                                    onAction="#handleActualiser"/>
-                            <Region HBox.hgrow="ALWAYS"/>
-                            <Label fx:id="lblTotalUtilisateurs" text="0 utilisateur(s)" styleClass="page-subtitle"/>
-                        </HBox>
+                        <!-- Carte 1 : Filtres + Tableau + Actions sur la sélection -->
+                        <VBox styleClass="card" spacing="12" VBox.vgrow="ALWAYS">
 
-                        <!-- Liste des utilisateurs (remplie par ComptesController.chargerUtilisateurs) -->
-                        <TableView fx:id="tblUtilisateurs" VBox.vgrow="ALWAYS" prefHeight="260">
-                            <columns>
-                                <TableColumn fx:id="colUserId" text="ID" prefWidth="60"/>
-                                <TableColumn fx:id="colUserNom" text="Nom" prefWidth="160"/>
-                                <TableColumn fx:id="colUserPrenom" text="Prénom" prefWidth="160"/>
-                                <TableColumn fx:id="colUserEmail" text="Email" prefWidth="240"/>
-                                <TableColumn fx:id="colUserRole" text="Rôle" prefWidth="130"/>
-                                <TableColumn fx:id="colUserEtat" text="État" prefWidth="100"/>
-                            </columns>
-                        </TableView>
+                            <!-- Barre de filtre -->
+                            <HBox alignment="CENTER_LEFT" spacing="10">
+                                <Label text="Filtrer par rôle :" styleClass="field-label"/>
+                                <ComboBox fx:id="cmbFiltreRole" promptText="Tous les rôles" prefWidth="200"
+                                          onAction="#handleFiltrer"/>
+                                <Button fx:id="btnActualiser" text="Tout afficher" styleClass="btn-secondary"
+                                        onAction="#handleActualiser"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label fx:id="lblTotalUtilisateurs" text="0 utilisateur(s)" styleClass="status-badge"/>
+                            </HBox>
 
-                        <!-- Actions sur l'utilisateur sélectionné : changer son rôle ou désactiver son compte (Admin seulement) -->
-                        <HBox alignment="CENTER_LEFT" spacing="10">
-                            <Label text="Sur l'utilisateur sélectionné :"/>
-                            <ComboBox fx:id="cmbNouveauRole" promptText="Nouveau rôle" prefWidth="170"/>
-                            <Button fx:id="btnChangerRole" text="Changer le rôle" styleClass="btn-secondary"
-                                    onAction="#handleChangerRole"/>
-                            <Button fx:id="btnDesactiver" text="Désactiver le compte" styleClass="btn-danger"
-                                    onAction="#handleDesactiver"/>
-                        </HBox>
+                            <!-- Liste des utilisateurs -->
+                            <TableView fx:id="tblUtilisateurs" VBox.vgrow="ALWAYS" prefHeight="260">
+                                <columns>
+                                    <TableColumn fx:id="colUserId" text="ID" prefWidth="60"/>
+                                    <TableColumn fx:id="colUserNom" text="Nom" prefWidth="160"/>
+                                    <TableColumn fx:id="colUserPrenom" text="Prénom" prefWidth="160"/>
+                                    <TableColumn fx:id="colUserEmail" text="Email" prefWidth="240"/>
+                                    <TableColumn fx:id="colUserRole" text="Rôle" prefWidth="130"/>
+                                    <TableColumn fx:id="colUserEtat" text="État" prefWidth="100"/>
+                                </columns>
+                            </TableView>
 
-                        <!-- Formulaire de création de compte : le champ « Détail » change selon le type choisi
-                             (numéro étudiant, grade, fonction ou niveau d'accès) -->
-                        <Label text="Créer un compte" style="-fx-font-weight: bold; -fx-padding: 8 0 0 0;"/>
-                        <HBox alignment="CENTER_LEFT" spacing="10">
-                            <ComboBox fx:id="cmbTypeCompte" promptText="Type de compte" prefWidth="170"/>
-                            <TextField fx:id="txtNom" promptText="Nom" prefWidth="150"/>
-                            <TextField fx:id="txtPrenom" promptText="Prénom" prefWidth="150"/>
-                            <TextField fx:id="txtEmail" promptText="Email" prefWidth="220"/>
-                        </HBox>
-                        <HBox alignment="CENTER_LEFT" spacing="10">
-                            <PasswordField fx:id="pwdMotDePasse" promptText="Mot de passe (8 caractères min.)"
-                                           prefWidth="250"/>
-                            <Label fx:id="lblDetail" text="Détail"/>
-                            <TextField fx:id="txtDetail" prefWidth="200"/>
-                            <Button fx:id="btnCreerCompte" text="Créer le compte" styleClass="btn-primary"
-                                    onAction="#handleCreerCompte"/>
-                        </HBox>
+                            <!-- Actions sur l'utilisateur sélectionné -->
+                            <HBox alignment="CENTER_LEFT" spacing="10">
+                                <Label text="Utilisateur sélectionné :" styleClass="field-label"/>
+                                <ComboBox fx:id="cmbNouveauRole" promptText="Nouveau rôle" prefWidth="170"/>
+                                <Button fx:id="btnChangerRole" text="Changer le rôle" styleClass="btn-secondary"
+                                        onAction="#handleChangerRole"/>
+                                <Button fx:id="btnDesactiver" text="Désactiver le compte" styleClass="btn-danger"
+                                        onAction="#handleDesactiver"/>
+                            </HBox>
+                        </VBox>
+
+                        <!-- Carte 2 : Formulaire de création de compte -->
+                        <VBox styleClass="card" spacing="12">
+                            <Label text="Créer un compte" styleClass="section-title"/>
+
+                            <HBox alignment="CENTER_LEFT" spacing="10">
+                                <ComboBox fx:id="cmbTypeCompte" promptText="Type de compte" prefWidth="180"/>
+                                <TextField fx:id="txtNom" promptText="Nom" prefWidth="170" HBox.hgrow="ALWAYS"/>
+                                <TextField fx:id="txtPrenom" promptText="Prénom" prefWidth="170" HBox.hgrow="ALWAYS"/>
+                                <TextField fx:id="txtEmail" promptText="Email" prefWidth="240" HBox.hgrow="ALWAYS"/>
+                            </HBox>
+
+                            <HBox alignment="CENTER_LEFT" spacing="10">
+                                <PasswordField fx:id="pwdMotDePasse" promptText="Mot de passe (8 caractères min.)"
+                                               prefWidth="240"/>
+                                <Label fx:id="lblDetail" text="Détail" styleClass="field-label"/>
+                                <TextField fx:id="txtDetail" prefWidth="200" HBox.hgrow="ALWAYS"/>
+                                <Button fx:id="btnCreerCompte" text="Créer le compte" styleClass="btn-primary"
+                                        onAction="#handleCreerCompte"/>
+                            </HBox>
+                        </VBox>
                     </VBox>
                 </content>
             </Tab>
@@ -102,12 +110,12 @@
                 <content>
                     <HBox spacing="16">
                         <padding>
-                            <Insets top="14" right="4" bottom="4" left="4"/>
+                            <Insets top="14" right="2" bottom="4" left="2"/>
                         </padding>
 
                         <!-- Colonne de gauche : liste des rôles -->
-                        <VBox spacing="8" HBox.hgrow="ALWAYS">
-                            <Label text="Rôles" style="-fx-font-weight: bold;"/>
+                        <VBox styleClass="card" spacing="10" HBox.hgrow="ALWAYS">
+                            <Label text="Rôles" styleClass="section-title"/>
                             <TableView fx:id="tblRoles" VBox.vgrow="ALWAYS">
                                 <columns>
                                     <TableColumn fx:id="colRoleId" text="ID" prefWidth="60"/>
@@ -117,12 +125,13 @@
                             </TableView>
                         </VBox>
 
-                        <!-- Colonne de droite : permissions du rôle sélectionné, avec ajout et retrait -->
-                        <VBox spacing="8" HBox.hgrow="ALWAYS">
-                            <Label text="Permissions du rôle sélectionné" style="-fx-font-weight: bold;"/>
+                        <!-- Colonne de droite : permissions du rôle sélectionné -->
+                        <VBox styleClass="card" spacing="10" HBox.hgrow="ALWAYS">
+                            <Label text="Permissions du rôle sélectionné" styleClass="section-title"/>
                             <ListView fx:id="lstPermissions" VBox.vgrow="ALWAYS"/>
                             <HBox alignment="CENTER_LEFT" spacing="10">
-                                <TextField fx:id="txtPermission" promptText="Ex. GESTION_COMPTES" prefWidth="220"/>
+                                <TextField fx:id="txtPermission" promptText="Ex. GESTION_COMPTES"
+                                           prefWidth="220" HBox.hgrow="ALWAYS"/>
                                 <Button fx:id="btnAjouterPermission" text="Ajouter" styleClass="btn-primary"
                                         onAction="#handleAjouterPermission"/>
                                 <Button fx:id="btnRetirerPermission" text="Retirer la sélection"

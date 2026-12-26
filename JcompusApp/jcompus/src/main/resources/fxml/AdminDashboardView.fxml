@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane fitToWidth="true"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="jcompus.controller.AdminDashboardController"
+            stylesheets="@../css/styles.css"
+            style="-fx-background-color: #F6F8FB; -fx-background: #F6F8FB; -fx-border-color: transparent;">
+
+    <VBox spacing="20" style="-fx-background-color: #F6F8FB;">
+        <padding>
+            <Insets top="24" right="28" bottom="28" left="28"/>
+        </padding>
+
+        <!-- En-tête -->
+        <HBox alignment="CENTER_LEFT" spacing="12">
+            <VBox spacing="2">
+                <Label text="Vue d'ensemble" styleClass="page-title"/>
+                <Label text="Suivi des comptes utilisateurs, des rôles et des accès JCOMPUS."
+                       styleClass="page-subtitle"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="Actualiser" styleClass="btn-secondary" onAction="#handleActualiser"/>
+        </HBox>
+
+        <!-- Ligne de 4 cartes KPI -->
+        <HBox spacing="16">
+            <VBox styleClass="kpi-card" spacing="6" HBox.hgrow="ALWAYS">
+                <Label text="Total utilisateurs" styleClass="kpi-label"/>
+                <Label fx:id="lblTotalUsers" text="0" styleClass="kpi-value, kpi-value-primary"/>
+            </VBox>
+
+            <VBox styleClass="kpi-card" spacing="6" HBox.hgrow="ALWAYS">
+                <Label text="Comptes actifs" styleClass="kpi-label"/>
+                <Label fx:id="lblActifs" text="0" styleClass="kpi-value, kpi-value-success"/>
+            </VBox>
+
+            <VBox styleClass="kpi-card" spacing="6" HBox.hgrow="ALWAYS">
+                <Label text="Comptes désactivés" styleClass="kpi-label"/>
+                <Label fx:id="lblDesactives" text="0" styleClass="kpi-value, kpi-value-danger"/>
+            </VBox>
+
+            <VBox styleClass="kpi-card" spacing="6" HBox.hgrow="ALWAYS">
+                <Label text="Rôles configurés" styleClass="kpi-label"/>
+                <Label fx:id="lblTotalRoles" text="0" styleClass="kpi-value"/>
+            </VBox>
+        </HBox>
+
+        <!-- Deux colonnes : Répartition par rôle (gauche) + Actions rapides (droite) -->
+        <HBox spacing="16" VBox.vgrow="ALWAYS">
+
+            <!-- Répartition par rôle -->
+            <VBox styleClass="card" spacing="14" HBox.hgrow="ALWAYS" prefWidth="520">
+                <Label text="Répartition des comptes par rôle" styleClass="section-title"/>
+
+                <!-- Étudiants -->
+                <VBox spacing="5">
+                    <HBox alignment="CENTER_LEFT">
+                        <Label text="Étudiants" styleClass="field-label"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label fx:id="lblCountEtudiant" text="0" styleClass="page-subtitle"/>
+                    </HBox>
+                    <ProgressBar fx:id="pbEtudiant" progress="0.0" maxWidth="Infinity" prefHeight="10"/>
+                </VBox>
+
+                <!-- Enseignants -->
+                <VBox spacing="5">
+                    <HBox alignment="CENTER_LEFT">
+                        <Label text="Enseignants" styleClass="field-label"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label fx:id="lblCountEnseignant" text="0" styleClass="page-subtitle"/>
+                    </HBox>
+                    <ProgressBar fx:id="pbEnseignant" progress="0.0" maxWidth="Infinity" prefHeight="10"/>
+                </VBox>
+
+                <!-- Responsables -->
+                <VBox spacing="5">
+                    <HBox alignment="CENTER_LEFT">
+                        <Label text="Responsables" styleClass="field-label"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label fx:id="lblCountResponsable" text="0" styleClass="page-subtitle"/>
+                    </HBox>
+                    <ProgressBar fx:id="pbResponsable" progress="0.0" maxWidth="Infinity" prefHeight="10"/>
+                </VBox>
+
+                <!-- Administrateurs -->
+                <VBox spacing="5">
+                    <HBox alignment="CENTER_LEFT">
+                        <Label text="Administrateurs" styleClass="field-label"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label fx:id="lblCountAdmin" text="0" styleClass="page-subtitle"/>
+                    </HBox>
+                    <ProgressBar fx:id="pbAdmin" progress="0.0" maxWidth="Infinity" prefHeight="10"/>
+                </VBox>
+            </VBox>
+
+            <!-- Actions rapides -->
+            <VBox styleClass="card" spacing="12" prefWidth="340">
+                <Label text="Actions rapides" styleClass="section-title"/>
+                <Label text="Accès direct aux tâches d'administration." styleClass="page-subtitle"/>
+
+                <Button text="Gérer les utilisateurs" maxWidth="Infinity" alignment="CENTER_LEFT"
+                        styleClass="quick-action-btn" onAction="#handleOuvrirComptes"/>
+
+                <Button text="Rôles &amp; permissions" maxWidth="Infinity" alignment="CENTER_LEFT"
+                        styleClass="quick-action-btn" onAction="#handleOuvrirComptes"/>
+
+                <Button text="Actualiser les statistiques" maxWidth="Infinity" alignment="CENTER_LEFT"
+                        styleClass="quick-action-btn" onAction="#handleActualiser"/>
+            </VBox>
+
+        </HBox>
+    </VBox>
+</ScrollPane>
