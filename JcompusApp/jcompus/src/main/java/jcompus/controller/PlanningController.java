@@ -29,7 +29,9 @@ import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
 import java.util.ResourceBundle;
 import javafx.scene.Node;
-
+import javafx.scene.control.TableCell;
+import javafx.util.StringConverter;
+import java.time.format.DateTimeFormatter;
 /**
  * Contrôleur JavaFX pour la gestion du calendrier universitaire, des salles et des emplois du temps.
  *
@@ -61,6 +63,8 @@ import javafx.scene.Node;
  */
 public class PlanningController implements Initializable {
 
+    private static final DateTimeFormatter FORMAT_DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final DateTimeFormatter FORMAT_SAISIE = DateTimeFormatter.ofPattern("d/M/yyyy");
     // 1a. Calendrier Universitaire
     @FXML private TextField txtCalendrierId;
     @FXML private TextField txtAnneeUniversitaire;
@@ -144,6 +148,7 @@ public class PlanningController implements Initializable {
     public void initialize(URL location, ResourceBundle resources) {
         cmbTypeActivite.setItems(FXCollections.observableArrayList(TypeActivite.values()));
         setupTables();
+        setupFormatDates();
         setupSelectionListeners();
         applyPermissions();
         loadInitialData();
@@ -487,6 +492,46 @@ public class PlanningController implements Initializable {
 
     // Utilitaires
 
+    private void setupFormatDates() {
+        appliquerFormat(dpDebutInscriptions);
+        appliquerFormat(dpFinInscriptions);
+        appliquerFormat(dpDateLimiteDepotNotes);
+        appliquerFormat(dpDateDispo);
+        appliquerFormat(dpDateSeance);
+
+        colSeanceDate.setCellFactory(colonne -> new TableCell<>() {
+            @Override
+            protected void updateItem(LocalDate date, boolean empty) {
+                super.updateItem(date, empty);
+                setText(empty || date == null ? null : date.format(FORMAT_DATE));
+            }
+        });
+    }
+
+    private void appliquerFormat(DatePicker picker) {
+        if (picker == null) {
+            return;
+        }
+        picker.setPromptText("JJ/MM/AAAA");
+        picker.setConverter(new StringConverter<LocalDate>() {
+            @Override
+            public String toString(LocalDate d) {
+                return d == null ? "" : d.format(FORMAT_DATE);
+            }
+
+            @Override
+            public LocalDate fromString(String s) {
+                if (s == null || s.isBlank()) {
+                    return null;
+                }
+                try {
+                    return LocalDate.parse(s.trim(), FORMAT_SAISIE);
+                } catch (DateTimeParseException e) {
+                    return null; // saisie invalide : le champ se vide
+                }
+            }
+        });
+    }
     private void setVisibleAndManaged(Node node, boolean visible) {
         if (node != null) {
             node.setVisible(visible);

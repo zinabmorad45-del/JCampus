@@ -25,6 +25,8 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 import java.util.ResourceBundle;
+import javafx.util.StringConverter;
+import java.time.format.DateTimeParseException;
 
 /**
  * fx:id à prévoir dans FormationView.fxml :
@@ -60,6 +62,8 @@ import java.util.ResourceBundle;
  */
 public class FormationController implements Initializable {
 
+    private static final DateTimeFormatter FORMAT_DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final DateTimeFormatter FORMAT_SAISIE = DateTimeFormatter.ofPattern("d/M/yyyy");
     private static final DateTimeFormatter FORMAT_DATE_HEURE =
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
@@ -112,6 +116,7 @@ public class FormationController implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         setupTables();
+        setupFormatDates();
         setupSelections();
         applyPermissions();
         txtAnneeUniversitaire.setText(anneeCourante());
@@ -516,7 +521,44 @@ public class FormationController implements Initializable {
             erreur("Erreur", e);
         }
     }
+    private void setupFormatDates() {
+        appliquerFormat(dpSemestreDebut);
+        appliquerFormat(dpSemestreFin);
+        formaterColonne(colSemestreDebut);
+        formaterColonne(colSemestreFin);
+    }
 
+    private void appliquerFormat(DatePicker picker) {
+        picker.setPromptText("JJ/MM/AAAA");
+        picker.setConverter(new StringConverter<LocalDate>() {
+            @Override
+            public String toString(LocalDate d) {
+                return d == null ? "" : d.format(FORMAT_DATE);
+            }
+
+            @Override
+            public LocalDate fromString(String s) {
+                if (s == null || s.isBlank()) {
+                    return null;
+                }
+                try {
+                    return LocalDate.parse(s.trim(), FORMAT_SAISIE);
+                } catch (DateTimeParseException e) {
+                    return null; // saisie invalide : le champ se vide
+                }
+            }
+        });
+    }
+
+    private void formaterColonne(TableColumn<Semestre, LocalDate> colonne) {
+        colonne.setCellFactory(c -> new TableCell<>() {
+            @Override
+            protected void updateItem(LocalDate date, boolean empty) {
+                super.updateItem(date, empty);
+                setText(empty || date == null ? null : date.format(FORMAT_DATE));
+            }
+        });
+    }
     // 7. Utilitaires
     private boolean peutModifier() {
         SessionManager session = SessionManager.getInstance();
