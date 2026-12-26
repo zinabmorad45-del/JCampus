@@ -76,6 +76,8 @@
                                 <ComboBox fx:id="cmbNouveauRole" promptText="Nouveau rôle" prefWidth="170"/>
                                 <Button fx:id="btnChangerRole" text="Changer le rôle" styleClass="btn-secondary"
                                         onAction="#handleChangerRole"/>
+                                <Button fx:id="btnActiver" text="Activer le compte" styleClass="btn-success"
+                                        onAction="#handleActiver"/>
                                 <Button fx:id="btnDesactiver" text="Désactiver le compte" styleClass="btn-danger"
                                         onAction="#handleDesactiver"/>
                             </HBox>

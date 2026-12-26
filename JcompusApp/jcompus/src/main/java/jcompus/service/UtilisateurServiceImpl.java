@@ -102,7 +102,22 @@ public class UtilisateurServiceImpl implements UtilisateurService {
             throw erreurTechnique(e);
         }
     }
-
+    @Auditable(action = "ACTIVATION_COMPTE")
+    @Override
+    public void activerCompte(Long utilisateurId) throws JcompusException {
+        if (utilisateurId == null) {
+            throw new JcompusException("Utilisateur invalide : identifiant manquant.");
+        }
+        try {
+            Utilisateur utilisateur = chargerUtilisateur(utilisateurId);
+            if (utilisateur.isActif()) {
+                return; // déjà actif
+            }
+            utilisateurDAO.setActif(utilisateurId, true);
+        } catch (SQLException e) {
+            throw erreurTechnique(e);
+        }
+    }
     @Auditable(action = "DESACTIVATION_COMPTE")
     @Override
     public void desactiverCompte(Long utilisateurId) throws JcompusException {

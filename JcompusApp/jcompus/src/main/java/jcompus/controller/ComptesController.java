@@ -16,6 +16,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
+import jcompus.exception.JcompusException;
 import jcompus.model.Administrateur;
 import jcompus.model.Enseignant;
 import jcompus.model.Etudiant;
@@ -70,7 +71,7 @@ public class ComptesController implements Initializable {
     @FXML private TableColumn<Utilisateur, String> colUserNom, colUserPrenom, colUserEmail, colUserRole, colUserEtat;
     @FXML private ComboBox<RoleType> cmbNouveauRole;
     @FXML private Button btnChangerRole, btnDesactiver;
-
+    @FXML private Button btnActiver;
     @FXML private ComboBox<RoleType> cmbTypeCompte;
     @FXML private TextField txtNom, txtPrenom, txtEmail, txtDetail;
     @FXML private PasswordField pwdMotDePasse;
@@ -244,6 +245,24 @@ public class ComptesController implements Initializable {
             } catch (Exception e) {
                 erreur("Changement de rôle impossible", e);
             }
+        }
+    }
+
+
+    @FXML
+    private void handleActiver() {
+        Utilisateur selectionne = tblUtilisateurs.getSelectionModel().getSelectedItem();
+        if (selectionne == null) {
+            AlertHelper.showError("Aucune sélection", "Veuillez sélectionner un utilisateur dans le tableau.");
+            return;
+        }
+
+        try {
+            utilisateurService.activerCompte(selectionne.getId()); // adapte le nom si différent dans UtilisateurService
+            AlertHelper.showSuccess("Compte activé", "Le compte de " + selectionne.getEmail() + " est maintenant actif.");
+            handleActualiser();
+        } catch (JcompusException e) {
+            AlertHelper.showError("Erreur", e.getMessage());
         }
     }
 

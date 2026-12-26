@@ -1,5 +1,6 @@
 package jcompus.service;
 
+import jcompus.annotation.Auditable;
 import jcompus.exception.JcompusException;
 import jcompus.model.Notification;
 import jcompus.model.Role;
@@ -13,6 +14,7 @@ public interface UtilisateurService {
     void desactiverCompte(Long utilisateurId) throws JcompusException;
     List<Utilisateur> listerParRole(RoleType roleType) throws JcompusException;
 
+    void activerCompte(Long utilisateurId) throws JcompusException;
     // Permissions & Notifications
     void ajouterPermission(Long roleId, String permission) throws JcompusException;
     void retirerPermission(Long roleId, String permission) throws JcompusException;
