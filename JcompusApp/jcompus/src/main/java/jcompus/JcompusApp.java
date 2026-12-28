@@ -8,7 +8,7 @@ public class JcompusApp extends Application {
 
     @Override
     public void start(Stage primaryStage) {
-        // Adapte cette ligne si ta méthode d'init dans ViewManager a un autre nom
+
         ViewManager.setPrimaryStage(primaryStage);
 
         // Ouvre automatiquement l'application sur la page de connexion

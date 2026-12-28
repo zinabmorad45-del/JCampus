@@ -66,7 +66,7 @@ VALUES (4, 1, '2026-2027', TRUE), (4, 2, '2026-2027', TRUE);
 
 
 
--- les donnees de test de partie de memebre 3 zineb
+
 -- dont forget to vider la base pour ne pas avoir des conflits
 TRUNCATE TABLE
     bulletin,
